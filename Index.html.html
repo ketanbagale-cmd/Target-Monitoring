@@ -1,0 +1,3278 @@
+<!DOCTYPE html>
+<html lang="en-GB" data-display-mode="light-glass" data-accent="blue">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="artifact-type" content="dashboard">
+<meta name="design-style" content="aurora">
+<title>N3 Performance Hub — Kanan.co B2B Operations (2027)</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+<style>
+:root {
+  color-scheme: light;
+  --background: #eef3f9;
+  --bg-mesh: radial-gradient(circle at 12% 14%, rgba(37, 99, 235, 0.14), transparent 42%), radial-gradient(circle at 86% 18%, rgba(14, 165, 233, 0.12), transparent 38%), linear-gradient(135deg, #f3f7fc 0%, #e7eef7 100%);
+  --surface-container-low: rgba(255, 255, 255, 0.56);
+  --surface-container: rgba(255, 255, 255, 0.74);
+  --surface-container-high: rgba(255, 255, 255, 0.92);
+  --glass-blur: blur(16px);
+  --on-surface: #0f172a;
+  --on-surface-variant: #475569;
+  --outline: #94a3b8;
+  --outline-variant: rgba(148, 163, 184, 0.28);
+
+  --primary: #1d4ed8;
+  --on-primary: #ffffff;
+  --primary-container: rgba(29, 78, 216, 0.12);
+  --on-primary-container: #1e3a8a;
+  --secondary: #64748b;
+  --tertiary: #0f766e;
+  --error: #dc2626;
+  --on-error: #ffffff;
+
+  --positive: #15803d;
+  --positive-bg: rgba(21, 128, 61, 0.12);
+  --warning: #b45309;
+  --warning-bg: rgba(180, 83, 9, 0.12);
+  --error-bg: rgba(220, 38, 38, 0.12);
+  --focus: var(--primary);
+  --backdrop: rgba(15, 23, 42, 0.58);
+
+  --data-1: var(--primary);
+  --data-2: #7c3aed;
+  --data-3: #0d9488;
+  --data-4: #d97706;
+  --data-context: #94a3b8;
+
+  --font-headline: 'Instrument Sans', sans-serif;
+  --font-body: 'Plus Jakarta Sans', sans-serif;
+  --font-label: 'Geist Mono', monospace;
+
+  --rounded: 0.5rem;
+  --rounded-lg: 0.875rem;
+  --rounded-full: 9999px;
+
+  --shadow-1: 0 4px 20px rgba(15, 23, 42, 0.06);
+  --shadow-2: 0 14px 40px rgba(15, 23, 42, 0.14);
+  --hairline: 1px solid var(--outline-variant);
+  --hairline-strong: 1px solid var(--outline);
+  --heading-tracking: -0.025em;
+  --label-tracking: 0.06em;
+
+  --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+  --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+  --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+  --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+  --label-size: 0.75rem;
+
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2.5rem;
+  --space-2xl: 4rem;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+}
+
+/* Visual Display Modes */
+[data-display-mode="dark-glass"] {
+  color-scheme: dark;
+  --background: #0b1117;
+  --bg-mesh: radial-gradient(circle at 14% 12%, rgba(56, 189, 248, 0.15), transparent 40%), radial-gradient(circle at 86% 20%, rgba(16, 185, 129, 0.12), transparent 36%), linear-gradient(145deg, #0b1117 0%, #111a24 100%);
+  --surface-container-low: rgba(18, 28, 38, 0.62);
+  --surface-container: rgba(22, 34, 46, 0.76);
+  --surface-container-high: rgba(30, 46, 62, 0.92);
+  --on-surface: #eef4f8;
+  --on-surface-variant: #9ab0c2;
+  --outline: #476278;
+  --outline-variant: rgba(148, 176, 198, 0.22);
+  --primary-container: rgba(99, 199, 214, 0.18);
+  --on-primary-container: #e0f7fa;
+  --positive: #4ade80;
+  --positive-bg: rgba(74, 222, 128, 0.14);
+  --warning: #fbbf24;
+  --warning-bg: rgba(251, 191, 36, 0.14);
+  --error: #f87171;
+  --error-bg: rgba(248, 113, 113, 0.15);
+  --backdrop: rgba(4, 8, 14, 0.76);
+  --shadow-1: 0 8px 24px rgba(0, 0, 0, 0.35);
+  --shadow-2: 0 18px 48px rgba(0, 0, 0, 0.55);
+}
+
+[data-display-mode="clean-slate"] {
+  color-scheme: light;
+  --background: #f8fafc;
+  --bg-mesh: none;
+  --surface-container-low: #f1f5f9;
+  --surface-container: #ffffff;
+  --surface-container-high: #e2e8f0;
+  --glass-blur: none;
+  --on-surface: #0f172a;
+  --on-surface-variant: #475569;
+  --outline: #94a3b8;
+  --outline-variant: #e2e8f0;
+  --shadow-1: 0 1px 3px rgba(15, 23, 42, 0.06);
+  --shadow-2: 0 10px 25px rgba(15, 23, 42, 0.1);
+}
+
+/* 5 Accent Color Palettes */
+[data-accent="blue"] {
+  --primary: #1d4ed8; --on-primary: #ffffff;
+  --primary-container: rgba(29, 78, 216, 0.13); --on-primary-container: #1e3a8a;
+}
+[data-display-mode="dark-glass"][data-accent="blue"] {
+  --primary: #60a5fa; --on-primary: #081226;
+  --primary-container: rgba(96, 165, 250, 0.2); --on-primary-container: #dbeafe;
+}
+
+[data-accent="emerald"] {
+  --primary: #047857; --on-primary: #ffffff;
+  --primary-container: rgba(4, 120, 87, 0.13); --on-primary-container: #064e3b;
+}
+[data-display-mode="dark-glass"][data-accent="emerald"] {
+  --primary: #34d399; --on-primary: #052e22;
+  --primary-container: rgba(52, 211, 153, 0.18); --on-primary-container: #d1fae5;
+}
+
+[data-accent="indigo"] {
+  --primary: #4338ca; --on-primary: #ffffff;
+  --primary-container: rgba(67, 56, 202, 0.13); --on-primary-container: #312e81;
+}
+[data-display-mode="dark-glass"][data-accent="indigo"] {
+  --primary: #818cf8; --on-primary: #111033;
+  --primary-container: rgba(129, 140, 248, 0.2); --on-primary-container: #e0e7ff;
+}
+
+[data-accent="teal"] {
+  --primary: #0e7490; --on-primary: #ffffff;
+  --primary-container: rgba(14, 116, 144, 0.13); --on-primary-container: #164e63;
+}
+[data-display-mode="dark-glass"][data-accent="teal"] {
+  --primary: #2dd4bf; --on-primary: #052623;
+  --primary-container: rgba(45, 212, 191, 0.18); --on-primary-container: #ccfbf1;
+}
+
+[data-accent="amber"] {
+  --primary: #b45309; --on-primary: #ffffff;
+  --primary-container: rgba(180, 83, 9, 0.13); --on-primary-container: #78350f;
+}
+[data-display-mode="dark-glass"][data-accent="amber"] {
+  --primary: #fbbf24; --on-primary: #241602;
+  --primary-container: rgba(251, 191, 36, 0.18); --on-primary-container: #fef3c7;
+}
+
+/* Base Reset */
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+  overflow-x: clip;
+  margin: 0;
+  padding: 0;
+  background-color: var(--background);
+  background-image: var(--bg-mesh);
+  background-attachment: fixed;
+  color: var(--on-surface);
+  font-family: var(--font-body);
+  font-size: var(--body-size);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+header { position: static !important; }
+button, input, select, textarea { font-family: inherit; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+/* Login Gate Screen */
+.login-gate {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: var(--space-lg);
+}
+.login-card {
+  width: min(460px, 100%);
+  background: var(--surface-container);
+  backdrop-filter: var(--glass-blur);
+  border: var(--hairline);
+  border-radius: var(--rounded-lg);
+  box-shadow: var(--shadow-2);
+  padding: var(--space-xl);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+.login-brand {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  border-bottom: var(--hairline);
+  padding-bottom: var(--space-md);
+}
+.login-brand h1 {
+  font-family: var(--font-headline);
+  font-size: var(--headline-size);
+  font-weight: 700;
+  letter-spacing: var(--heading-tracking);
+  margin: 0;
+}
+.pw-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.pw-wrap .input { width: 100%; padding-right: 2.75rem; }
+.pw-eye-btn {
+  position: absolute;
+  right: 0.375rem;
+  height: 32px;
+  width: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 0;
+  border-radius: var(--rounded);
+  color: var(--on-surface-variant);
+  cursor: pointer;
+}
+.pw-eye-btn:hover { background: var(--surface-container-high); color: var(--on-surface); }
+.demo-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-xs);
+}
+.demo-btn {
+  padding: var(--space-xs) var(--space-sm);
+  border: var(--hairline);
+  border-radius: var(--rounded);
+  background: var(--surface-container-low);
+  color: var(--on-surface);
+  font-size: 0.78rem;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--dur-micro) var(--ease-out);
+}
+.demo-btn:hover { background: var(--primary-container); color: var(--on-primary-container); }
+
+/* App Shell */
+.app-shell {
+  display: grid;
+  grid-template-columns: 262px minmax(0, 1fr);
+  min-height: 100vh;
+}
+.app-shell * { min-width: 0; }
+.is-hidden { display: none !important; }
+
+/* Sidebar */
+.sidebar {
+  background: var(--surface-container);
+  backdrop-filter: var(--glass-blur);
+  border-right: var(--hairline);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: var(--space-md) 0;
+}
+.brand-block {
+  padding: 0 var(--space-md) var(--space-md);
+  border-bottom: var(--hairline);
+}
+.brand-kicker {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  text-transform: uppercase;
+  letter-spacing: var(--label-tracking);
+  color: var(--on-surface-variant);
+  margin-bottom: var(--space-xs);
+}
+.brand-title {
+  font-family: var(--font-headline);
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: var(--heading-tracking);
+  margin: 0;
+}
+.nav-section-label {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  text-transform: uppercase;
+  letter-spacing: var(--label-tracking);
+  color: var(--on-surface-variant);
+  padding: var(--space-md) var(--space-md) var(--space-xs);
+}
+.side-nav { display: flex; flex-direction: column; gap: 2px; padding: 0 var(--space-sm); }
+.nav-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  width: 100%;
+  min-height: 40px;
+  padding: var(--space-xs) var(--space-sm);
+  background: transparent;
+  border: 0;
+  border-radius: var(--rounded);
+  color: var(--on-surface-variant);
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+}
+.nav-btn:hover { background: var(--surface-container-high); color: var(--on-surface); }
+.nav-btn.is-active {
+  background: var(--primary-container);
+  color: var(--primary);
+  font-weight: 600;
+}
+.nav-btn-left { display: flex; align-items: center; gap: var(--space-sm); }
+.nav-btn-left svg { width: 16px; height: 16px; flex-shrink: 0; }
+.nav-count { font-family: var(--font-label); font-size: var(--label-size); opacity: 0.85; }
+.sidebar-foot {
+  padding: var(--space-md);
+  border-top: var(--hairline);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+/* Main Column */
+.main-col { display: flex; flex-direction: column; min-height: 100vh; }
+
+/* Topbar */
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding: var(--space-md) var(--space-lg);
+  background: var(--surface-container);
+  backdrop-filter: var(--glass-blur);
+  border-bottom: var(--hairline);
+}
+.topbar-left, .topbar-right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-sm);
+}
+
+/* Filter Bar */
+.filter-bar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--surface-container-high);
+  backdrop-filter: var(--glass-blur);
+  border-bottom: var(--hairline);
+  padding: var(--space-sm) var(--space-lg);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+.filter-group { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-sm); }
+
+/* Controls & Fields */
+.field { display: flex; flex-direction: column; gap: var(--space-xs); }
+.field label {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  text-transform: uppercase;
+  letter-spacing: var(--label-tracking);
+  color: var(--on-surface-variant);
+}
+.input, .select, .textarea {
+  height: 38px;
+  background: var(--surface-container-low);
+  color: var(--on-surface);
+  border: var(--hairline);
+  border-radius: var(--rounded);
+  padding: 0 var(--space-sm);
+  font-size: 0.875rem;
+  transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+}
+.textarea { height: auto; min-height: 110px; padding: var(--space-sm); resize: vertical; }
+.select { padding-right: var(--space-lg); }
+.input:hover, .select:hover, .textarea:hover { background: var(--surface-container-high); }
+.input:disabled, .select:disabled { opacity: 0.55; cursor: not-allowed; }
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  height: 38px;
+  min-height: 38px;
+  padding: 0 var(--space-md);
+  border: 1px solid transparent;
+  border-radius: var(--rounded);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+}
+.btn svg { width: 15px; height: 15px; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-sm { height: 30px; min-height: 30px; padding: 0 var(--space-sm); font-size: 0.78rem; }
+.btn-primary { background: var(--primary); color: var(--on-primary); }
+.btn-primary:hover:not(:disabled) { filter: brightness(1.08); }
+.btn-secondary { background: transparent; border-color: var(--outline); color: var(--on-surface); }
+.btn-secondary:hover:not(:disabled) { background: var(--surface-container-high); }
+.btn-ghost { background: transparent; color: var(--primary); }
+.btn-ghost:hover:not(:disabled) { background: var(--primary-container); }
+.btn-danger { background: var(--error); color: var(--on-error); }
+.btn-danger:hover:not(:disabled) { filter: brightness(1.08); }
+
+/* Preset Pills */
+.preset-strip { display: flex; flex-wrap: wrap; gap: 4px; }
+.preset-btn {
+  height: 34px;
+  padding: 0 var(--space-sm);
+  background: var(--surface-container-low);
+  border: var(--hairline);
+  border-radius: var(--rounded);
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  text-transform: uppercase;
+  letter-spacing: var(--label-tracking);
+  color: var(--on-surface-variant);
+  cursor: pointer;
+}
+.preset-btn:hover { background: var(--surface-container); color: var(--on-surface); }
+.preset-btn.is-active {
+  background: var(--primary);
+  color: var(--on-primary);
+  border-color: var(--primary);
+}
+
+/* Content Area */
+.content {
+  padding: var(--space-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  max-width: 1500px;
+  width: 100%;
+}
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-md);
+  border-bottom: var(--hairline);
+  padding-bottom: var(--space-sm);
+}
+.headline {
+  font-family: var(--font-headline);
+  font-size: var(--headline-size);
+  font-weight: 600;
+  letter-spacing: var(--heading-tracking);
+  line-height: 1.15;
+  margin: 0;
+}
+.subhead {
+  font-family: var(--font-headline);
+  font-size: var(--subhead-size);
+  font-weight: 600;
+  margin: 0;
+}
+.label {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  text-transform: uppercase;
+  letter-spacing: var(--label-tracking);
+  color: var(--on-surface-variant);
+}
+.helper { font-size: 0.8125rem; color: var(--on-surface-variant); }
+
+.panel {
+  background: var(--surface-container);
+  backdrop-filter: var(--glass-blur);
+  border: var(--hairline);
+  border-radius: var(--rounded-lg);
+  box-shadow: var(--shadow-1);
+  padding: var(--space-md);
+}
+.panel-inner {
+  background: var(--surface-container-low);
+  border: var(--hairline);
+  border-radius: var(--rounded);
+  padding: var(--space-md);
+}
+
+/* Grids */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  gap: var(--space-md);
+}
+.kpi-tile {
+  background: var(--surface-container);
+  backdrop-filter: var(--glass-blur);
+  border: var(--hairline);
+  border-radius: var(--rounded-lg);
+  box-shadow: var(--shadow-1);
+  padding: var(--space-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+.kpi-tile.is-primary { border-top: 3px solid var(--primary); }
+.kpi-value {
+  font-family: var(--font-headline);
+  font-size: 1.85rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--heading-tracking);
+  line-height: 1.15;
+}
+.kpi-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  font-size: 0.8125rem;
+  color: var(--on-surface-variant);
+}
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: var(--space-md); }
+.grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); gap: var(--space-md); }
+.grid-asymmetric { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: var(--space-md); }
+
+/* Badges & Notices */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 var(--space-sm);
+  border-radius: var(--rounded-full);
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.badge-info { background: var(--primary-container); color: var(--primary); }
+.badge-positive { background: var(--positive-bg); color: var(--positive); }
+.badge-negative { background: var(--error-bg); color: var(--error); }
+.badge-warning { background: var(--warning-bg); color: var(--warning); }
+.badge-neutral { background: var(--surface-container-low); border: var(--hairline); color: var(--on-surface-variant); }
+
+.notice {
+  background: var(--surface-container);
+  border: var(--hairline);
+  border-left: 4px solid var(--primary);
+  border-radius: var(--rounded);
+  padding: var(--space-sm) var(--space-md);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  font-size: 0.875rem;
+}
+.notice.is-warning { border-left-color: var(--warning); }
+.notice.is-error { border-left-color: var(--error); }
+.notice.is-positive { border-left-color: var(--positive); }
+.notice-left { display: flex; align-items: center; gap: var(--space-sm); }
+
+/* Tables */
+.table-wrap { width: 100%; overflow-x: auto; border: var(--hairline); border-radius: var(--rounded); }
+table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+thead th {
+  background: var(--surface-container-high);
+  color: var(--on-surface-variant);
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: var(--label-tracking);
+  text-align: left;
+  padding: var(--space-sm) var(--space-md);
+  white-space: nowrap;
+  border-bottom: var(--hairline);
+}
+tbody td {
+  padding: var(--space-sm) var(--space-md);
+  border-bottom: var(--hairline);
+  vertical-align: middle;
+}
+tbody tr:nth-child(even) { background: var(--surface-container-low); }
+tbody tr:hover { background: var(--primary-container); }
+.num { font-family: var(--font-label); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+
+/* Progress */
+.bar-track { width: 100%; height: 6px; background: var(--surface-container-high); border-radius: var(--rounded-full); overflow: hidden; }
+.bar-fill { height: 100%; background: var(--primary); transition: width var(--dur-short) var(--ease-out); }
+.bar-fill.is-positive { background: var(--positive); }
+
+/* Charts */
+.chart-box { position: relative; min-height: 290px; height: 290px; width: 100%; }
+
+/* Modals */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: var(--backdrop);
+  backdrop-filter: blur(6px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-md);
+  z-index: 100;
+}
+.modal-backdrop.is-open { display: flex; }
+.modal-card {
+  background: var(--surface-container-high);
+  border: var(--hairline);
+  border-top: 3px solid var(--primary);
+  border-radius: var(--rounded-lg);
+  box-shadow: var(--shadow-2);
+  width: min(580px, 100%);
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: var(--space-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+.modal-card.is-danger { border-top-color: var(--error); }
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-sm);
+  padding-top: var(--space-sm);
+  border-top: var(--hairline);
+}
+
+/* Mobile & Responsive */
+.mobile-nav-select { display: none; }
+@media (max-width: 980px) {
+  .app-shell { grid-template-columns: 1fr; }
+  .sidebar { display: none; }
+  .mobile-nav-select { display: flex; }
+  .grid-asymmetric { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .content { padding: var(--space-md); }
+  .topbar { padding: var(--space-md); }
+  .filter-bar { padding: var(--space-sm) var(--space-md); }
+  .kpi-value { font-size: 1.5rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- 1. DEDICATED LOGIN GATE -->
+<section id="login-gate" class="login-gate">
+  <div class="login-card">
+    <div class="login-brand">
+      <div class="label">Kanan.co · B2B Operations · 2027</div>
+      <h1>N3 Performance Hub</h1>
+      <div class="helper">Sign in with your registered Kanan.co credentials to access your isolated operations workspace.</div>
+    </div>
+
+    <div class="field">
+      <label for="login-email">Registered Email / Username</label>
+      <input type="email" id="login-email" class="input" placeholder="name@kanan.co" autocomplete="username">
+    </div>
+
+    <div class="field">
+      <label for="login-password">Password</label>
+      <div class="pw-wrap">
+        <input type="password" id="login-password" class="input" placeholder="Enter password" autocomplete="current-password">
+        <button type="button" class="pw-eye-btn" onclick="togglePasswordVisibility('login-password', this)" aria-label="Toggle password visibility" title="Show / Hide Password">
+          <i data-lucide="eye"></i>
+        </button>
+      </div>
+    </div>
+
+    <div id="login-error" class="helper" style="color: var(--error); min-height: 18px;"></div>
+
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-sm); flex-wrap:wrap;">
+      <button type="button" class="btn btn-ghost btn-sm" onclick="openForgotPasswordModal()">Forgot Password?</button>
+      <button type="button" class="btn btn-primary" onclick="attemptLogin()">Sign In to Hub</button>
+    </div>
+
+    <div class="panel-inner" style="padding: var(--space-sm);">
+      <div class="label" style="margin-bottom: var(--space-xs);">1-Click Quick Demo Sign-In (Default Pw: 123456)</div>
+      <div class="demo-grid">
+        <button type="button" class="demo-btn" onclick="quickDemoLogin('agent.division@kanan.co')"><strong>Top Admin</strong><br>agent.division@kanan.co</button>
+        <button type="button" class="demo-btn" onclick="quickDemoLogin('ketan.bagale@kanan.co')"><strong>Team Lead N3</strong><br>ketan.bagale@kanan.co</button>
+        <button type="button" class="demo-btn" onclick="quickDemoLogin('deepa.rajput@kanan.co')"><strong>RM N3.1 (60)</strong><br>Deepa Rajput</button>
+        <button type="button" class="demo-btn" onclick="quickDemoLogin('kananverma137@gmail.com')"><strong>RM N3.2 (66)</strong><br>Adarsh Verma</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 2. MAIN APPLICATION SHELL -->
+<div id="app-shell" class="app-shell is-hidden">
+  <aside class="sidebar" aria-label="Primary Navigation">
+    <div>
+      <div class="brand-block">
+        <div class="brand-kicker">Kanan.co · B2B Operations</div>
+        <h2 class="brand-title">N3 Performance Hub</h2>
+        <div class="helper" id="sidebar-scope-meta">2027 Calendar Year · 365 Days</div>
+      </div>
+      <div class="nav-section-label" id="nav-role-heading">Workspace</div>
+      <nav class="side-nav" id="side-nav"></nav>
+    </div>
+
+    <div class="sidebar-foot">
+      <div class="label">Active Session</div>
+      <div id="sidebar-user-name" style="font-weight:700; font-size:0.9rem;">—</div>
+      <div id="sidebar-user-email" class="helper" style="word-break:break-all;">—</div>
+      <div id="sidebar-isolation-badge"></div>
+      <div style="display:flex; gap:var(--space-xs); flex-wrap:wrap; margin-top:var(--space-xs);">
+        <button type="button" class="btn btn-secondary btn-sm" style="flex:1;" onclick="openChangePasswordModal()">
+          <i data-lucide="key-round"></i><span>Password</span>
+        </button>
+        <button type="button" class="btn btn-danger btn-sm" style="flex:1;" onclick="logoutUser()">
+          <i data-lucide="log-out"></i><span>Logout</span>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main-col">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="field mobile-nav-select">
+          <label for="mobile-view-select">Module</label>
+          <select id="mobile-view-select" class="select" onchange="setView(this.value)"></select>
+        </div>
+
+        <div class="field" id="topbar-zone-wrap">
+          <label for="topbar-zone">Geographic Zone</label>
+          <select id="topbar-zone" class="select" onchange="onZoneFilterChange(this.value)"></select>
+        </div>
+
+        <div class="field" id="topbar-team-wrap">
+          <label for="topbar-team">Team Scope</label>
+          <select id="topbar-team" class="select" onchange="onTeamFilterChange(this.value)"></select>
+        </div>
+
+        <div class="field" id="topbar-vertical-wrap">
+          <label for="topbar-vertical">Service Vertical</label>
+          <select id="topbar-vertical" class="select" onchange="onVerticalFilterChange(this.value)"></select>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <div class="field" id="role-switcher-wrap">
+          <label for="role-switcher">Role Preview (Admin Only)</label>
+          <select id="role-switcher" class="select" onchange="switchPreviewRole(this.value)"></select>
+        </div>
+
+        <div class="field" id="admin-theme-wrap">
+          <label for="display-mode-select">Display Mode</label>
+          <select id="display-mode-select" class="select" onchange="setDisplayMode(this.value)">
+            <option value="light-glass">Light Executive Glass</option>
+            <option value="dark-glass">Dark Glassmorphism</option>
+            <option value="clean-slate">Minimalist Clean Slate</option>
+          </select>
+        </div>
+
+        <div class="field" id="admin-accent-wrap">
+          <label for="accent-palette-select">Accent Palette</label>
+          <select id="accent-palette-select" class="select" onchange="setAccentPalette(this.value)">
+            <option value="blue">Corporate Blue</option>
+            <option value="emerald">Emerald Green</option>
+            <option value="indigo">Royal Indigo</option>
+            <option value="teal">Aurora Teal</option>
+            <option value="amber">Golden Amber</option>
+          </select>
+        </div>
+
+        <span id="cloud-sync-badge" class="badge badge-positive" title="Offline queue persisted and synced to cloud buffer">🟢 Synced to Cloud</span>
+
+        <button type="button" id="reset-demo-btn" class="btn btn-danger btn-sm" onclick="handleResetDemoClick(this)">
+          <i data-lucide="rotate-ccw"></i><span>Reset Demo Data</span>
+        </button>
+
+        <button type="button" class="btn btn-primary btn-sm" onclick="exportCurrentReport()">
+          <i data-lucide="download"></i><span>Export CSV</span>
+        </button>
+      </div>
+    </header>
+
+    <section class="filter-bar" aria-label="Reporting Period and Cascading Filters">
+      <div class="filter-group">
+        <div class="preset-strip" role="tablist" aria-label="Period Quick Presets">
+          <button type="button" class="preset-btn" data-preset="MTD" onclick="setPeriodPreset('MTD')">MTD</button>
+          <button type="button" class="preset-btn" data-preset="QTD" onclick="setPeriodPreset('QTD')">QTD</button>
+          <button type="button" class="preset-btn" data-preset="YTD" onclick="setPeriodPreset('YTD')">YTD</button>
+          <button type="button" class="preset-btn" data-preset="DAILY" onclick="setPeriodPreset('DAILY')">Daily</button>
+          <button type="button" class="preset-btn" data-preset="WEEKLY" onclick="setPeriodPreset('WEEKLY')">Weekly</button>
+          <button type="button" class="preset-btn is-active" data-preset="MONTHLY" onclick="setPeriodPreset('MONTHLY')">Monthly</button>
+          <button type="button" class="preset-btn" data-preset="QUARTERLY" onclick="setPeriodPreset('QUARTERLY')">Quarterly</button>
+          <button type="button" class="preset-btn" data-preset="YEARLY" onclick="setPeriodPreset('YEARLY')">Yearly</button>
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <div class="field">
+          <label for="filter-from">From Date</label>
+          <input type="date" id="filter-from" class="input" min="2027-01-01" max="2027-12-31" onchange="onCustomDateChange()">
+        </div>
+        <div class="field">
+          <label for="filter-to">To Date</label>
+          <input type="date" id="filter-to" class="input" min="2027-01-01" max="2027-12-31" onchange="onCustomDateChange()">
+        </div>
+        <div class="field">
+          <label for="filter-country">Country</label>
+          <select id="filter-country" class="select" onchange="renderActiveView()">
+            <option value="ALL">All Destinations</option>
+            <option value="Canada">Canada</option>
+            <option value="UK">UK</option>
+            <option value="Germany">Germany</option>
+            <option value="UAE">UAE</option>
+            <option value="Europe">Europe (Consolidated)</option>
+          </select>
+        </div>
+        <div class="field" id="filter-rm-wrap">
+          <label for="filter-rm">RM Filter</label>
+          <select id="filter-rm" class="select" onchange="renderActiveView()"></select>
+        </div>
+      </div>
+    </section>
+
+    <main class="content" id="main-content"></main>
+  </div>
+</div>
+
+<!-- MODALS -->
+<!-- Mandatory First-Time Password Gate Modal -->
+<div class="modal-backdrop" id="first-pw-modal" role="dialog" aria-modal="true" aria-labelledby="first-pw-title">
+  <div class="modal-card">
+    <div class="label">Mandatory Security Gate · Default Password Detected</div>
+    <h3 class="subhead" id="first-pw-title">Update Default Password Before Proceeding</h3>
+    <p class="helper" style="margin:0;">Your account is currently using the initial default password (<code>123456</code>). Set a personal password (minimum 6 characters, not <code>123456</code>) to unlock your workspace.</p>
+    <div class="field">
+      <label for="first-pw-new">New Password</label>
+      <div class="pw-wrap">
+        <input type="password" id="first-pw-new" class="input" placeholder="Minimum 6 characters">
+        <button type="button" class="pw-eye-btn" onclick="togglePasswordVisibility('first-pw-new', this)" aria-label="Show new password"><i data-lucide="eye"></i></button>
+      </div>
+    </div>
+    <div class="field">
+      <label for="first-pw-confirm">Confirm New Password</label>
+      <div class="pw-wrap">
+        <input type="password" id="first-pw-confirm" class="input" placeholder="Repeat new password">
+        <button type="button" class="pw-eye-btn" onclick="togglePasswordVisibility('first-pw-confirm', this)" aria-label="Show confirm password"><i data-lucide="eye"></i></button>
+      </div>
+    </div>
+    <div id="first-pw-error" class="helper" style="color:var(--error);"></div>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-secondary" onclick="logoutUser()">Cancel &amp; Logout</button>
+      <button type="button" class="btn btn-primary" onclick="submitMandatoryPasswordUpdate()">Save Password &amp; Enter Hub</button>
+    </div>
+  </div>
+</div>
+
+<!-- Change Password Modal (Sidebar) -->
+<div class="modal-backdrop" id="change-pw-modal" role="dialog" aria-modal="true" aria-labelledby="change-pw-title">
+  <div class="modal-card">
+    <div class="label">Account Security</div>
+    <h3 class="subhead" id="change-pw-title">Change Account Password</h3>
+    <div class="field">
+      <label for="chg-pw-current">Current Password</label>
+      <div class="pw-wrap">
+        <input type="password" id="chg-pw-current" class="input">
+        <button type="button" class="pw-eye-btn" onclick="togglePasswordVisibility('chg-pw-current', this)" aria-label="Toggle current password"><i data-lucide="eye"></i></button>
+      </div>
+    </div>
+    <div class="field">
+      <label for="chg-pw-new">New Password</label>
+      <div class="pw-wrap">
+        <input type="password" id="chg-pw-new" class="input">
+        <button type="button" class="pw-eye-btn" onclick="togglePasswordVisibility('chg-pw-new', this)" aria-label="Toggle new password"><i data-lucide="eye"></i></button>
+      </div>
+    </div>
+    <div id="chg-pw-msg" class="helper"></div>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-secondary" onclick="closeModal('change-pw-modal')">Close</button>
+      <button type="button" class="btn btn-primary" onclick="submitSidebarPasswordChange()">Update Password</button>
+    </div>
+  </div>
+</div>
+
+<!-- Forgot Password Modal -->
+<div class="modal-backdrop" id="forgot-pw-modal" role="dialog" aria-modal="true" aria-labelledby="forgot-pw-title">
+  <div class="modal-card">
+    <div class="label">Self-Service Recovery · Audit Logged</div>
+    <h3 class="subhead" id="forgot-pw-title">Reset Registered Password</h3>
+    <div id="forgot-step-1">
+      <div class="field">
+        <label for="forgot-email">Registered Email Address</label>
+        <input type="email" id="forgot-email" class="input" placeholder="e.g. deepa.rajput@kanan.co">
+      </div>
+      <div id="forgot-err-1" class="helper" style="color:var(--error); margin-top:var(--space-xs);"></div>
+      <div class="modal-actions" style="margin-top:var(--space-md);">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('forgot-pw-modal')">Cancel</button>
+        <button type="button" class="btn btn-primary" onclick="verifyForgotEmail()">Verify &amp; Send OTP</button>
+      </div>
+    </div>
+    <div id="forgot-step-2" class="is-hidden">
+      <div class="notice is-positive" style="margin-bottom:var(--space-sm);">
+        <div class="notice-left"><span>Simulated Security OTP dispatched: <strong id="forgot-otp-display"></strong></span></div>
+      </div>
+      <div class="grid-2" style="gap:var(--space-sm);">
+        <div class="field">
+          <label for="forgot-otp-input">Enter 6-Digit OTP</label>
+          <input type="text" id="forgot-otp-input" class="input" maxlength="6" placeholder="6-digit code">
+        </div>
+        <div class="field">
+          <label for="forgot-new-pw">New Password</label>
+          <div class="pw-wrap">
+            <input type="password" id="forgot-new-pw" class="input" placeholder="Min 6 chars">
+            <button type="button" class="pw-eye-btn" onclick="togglePasswordVisibility('forgot-new-pw', this)" aria-label="Toggle password"><i data-lucide="eye"></i></button>
+          </div>
+        </div>
+      </div>
+      <div id="forgot-err-2" class="helper" style="color:var(--error); margin-top:var(--space-xs);"></div>
+      <div class="modal-actions" style="margin-top:var(--space-md);">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('forgot-pw-modal')">Cancel</button>
+        <button type="button" class="btn btn-primary" onclick="completeForgotPasswordReset()">Confirm Reset</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Lock Confirmation Modal -->
+<div class="modal-backdrop" id="lock-confirm-modal" role="dialog" aria-modal="true" aria-labelledby="lock-modal-title">
+  <div class="modal-card">
+    <div class="label">Daily Entry Submission Gate</div>
+    <h3 class="subhead" id="lock-modal-title">Confirm Final Submission &amp; Lock</h3>
+    <p style="margin:0;">Once submitted, locked entries cannot be edited by Relationship Managers without Super Admin / Team Lead authorisation.</p>
+    <div class="panel-inner" id="lock-modal-summary" style="font-size:0.875rem;"></div>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-secondary" onclick="closeModal('lock-confirm-modal')">Review Again</button>
+      <button type="button" class="btn btn-primary" onclick="confirmFinalSubmit()">Finalise &amp; Lock</button>
+    </div>
+  </div>
+</div>
+
+<!-- Admin Entry Override / Unlock Modal -->
+<div class="modal-backdrop" id="admin-edit-modal" role="dialog" aria-modal="true" aria-labelledby="admin-edit-title">
+  <div class="modal-card is-danger">
+    <div class="label">Admin / Team Lead Lock Override · Audit Logged</div>
+    <h3 class="subhead" id="admin-edit-title">Modify or Unlock Daily Entry</h3>
+    <div class="panel-inner" id="admin-edit-meta" style="font-size:0.875rem;"></div>
+    <div class="grid-2" style="gap:var(--space-sm);">
+      <div class="field">
+        <label for="admin-edit-profiles">Profiles / Count</label>
+        <input type="number" id="admin-edit-profiles" class="input" min="0" step="1">
+      </div>
+      <div class="field">
+        <label for="admin-edit-wt">Wire Transfers (WT)</label>
+        <input type="number" id="admin-edit-wt" class="input" min="0" step="1">
+      </div>
+    </div>
+    <div class="field">
+      <label for="admin-edit-reason">Compulsory Audit Reason</label>
+      <input type="text" id="admin-edit-reason" class="input" placeholder="e.g. Verified bank receipt adjustment">
+    </div>
+    <div id="admin-edit-error" class="helper" style="color:var(--error);"></div>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-ghost" onclick="closeModal('admin-edit-modal')">Cancel</button>
+      <button type="button" class="btn btn-secondary" onclick="adminUnlockOnly()">Unlock for RM</button>
+      <button type="button" class="btn btn-primary" onclick="adminSaveEdit()">Save Override</button>
+    </div>
+  </div>
+</div>
+
+<!-- Single / Edit Agent Modal -->
+<div class="modal-backdrop" id="agent-modal" role="dialog" aria-modal="true" aria-labelledby="agent-modal-title">
+  <div class="modal-card">
+    <div class="label">Master Agent Registry</div>
+    <h3 class="subhead" id="agent-modal-title">Add / Edit B2B Agent</h3>
+    <div class="field">
+      <label for="ag-modal-name">Consultancy / Agent Name</label>
+      <input type="text" id="ag-modal-name" class="input" placeholder="Full legal consultancy name">
+    </div>
+    <div class="grid-2" style="gap:var(--space-sm);">
+      <div class="field">
+        <label for="ag-modal-rm">Assigned RM / Pool</label>
+        <select id="ag-modal-rm" class="select"></select>
+      </div>
+      <div class="field">
+        <label for="ag-modal-cat">Category Size</label>
+        <select id="ag-modal-cat" class="select">
+          <option value="Big Size">Big Size</option>
+          <option value="Medium Size">Medium Size</option>
+          <option value="Small Size">Small Size</option>
+          <option value="Unassigned">Unassigned</option>
+        </select>
+      </div>
+    </div>
+    <div class="grid-2" style="gap:var(--space-sm);">
+      <div class="field">
+        <label for="ag-modal-status">Status</label>
+        <select id="ag-modal-status" class="select">
+          <option value="Active">Active</option>
+          <option value="Inactive">Inactive</option>
+          <option value="Dormant">Dormant</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="ag-modal-remarks">Remarks</label>
+        <input type="text" id="ag-modal-remarks" class="input" placeholder="Operational note">
+      </div>
+    </div>
+    <div id="ag-modal-err" class="helper" style="color:var(--error);"></div>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-secondary" onclick="closeModal('agent-modal')">Cancel</button>
+      <button type="button" class="btn btn-primary" onclick="saveAgentModal()">Save Agent</button>
+    </div>
+  </div>
+</div>
+
+<!-- Reassign / Dormant Modal -->
+<div class="modal-backdrop" id="reassign-modal" role="dialog" aria-modal="true" aria-labelledby="reassign-modal-title">
+  <div class="modal-card">
+    <div class="label">Historical Ownership Preservation</div>
+    <h3 class="subhead" id="reassign-modal-title">Reassign Agent(s)</h3>
+    <div class="panel-inner" id="reassign-agent-summary" style="font-size:0.875rem;"></div>
+    <div class="grid-2" style="gap:var(--space-sm);">
+      <div class="field">
+        <label for="reassign-target-rm">Target RM / Pool</label>
+        <select id="reassign-target-rm" class="select"></select>
+      </div>
+      <div class="field">
+        <label for="reassign-effective-date">Effective Date</label>
+        <input type="date" id="reassign-effective-date" class="input" min="2027-01-01" max="2027-12-31">
+      </div>
+    </div>
+    <div class="field">
+      <label for="reassign-reason">Reassignment Reason</label>
+      <input type="text" id="reassign-reason" class="input" placeholder="e.g. Q1 portfolio rebalancing">
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-secondary" onclick="closeModal('reassign-modal')">Cancel</button>
+      <button type="button" class="btn btn-primary" onclick="confirmReassign()">Confirm Reassignment</button>
+    </div>
+  </div>
+</div>
+
+<!-- Bulk Sheet Upload Modal -->
+<div class="modal-backdrop" id="bulk-upload-modal" role="dialog" aria-modal="true" aria-labelledby="bulk-upload-title">
+  <div class="modal-card">
+    <div class="label">Excel / CSV Sheet Import Engine</div>
+    <h3 class="subhead" id="bulk-upload-title">Bulk Upload Agents via CSV / Paste</h3>
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:var(--space-sm);">
+      <span class="helper">Columns: <code>Name, RM_Email_or_Team, Category, Status</code></span>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="downloadSampleAgentCsv()">
+        <i data-lucide="file-spreadsheet"></i><span>Download Sample CSV Template</span>
+      </button>
+    </div>
+    <div class="field">
+      <label for="bulk-csv-text">Paste CSV or Excel Tab-Separated Rows</label>
+      <textarea id="bulk-csv-text" class="textarea" placeholder="ABC Global Edu, deepa.rajput@kanan.co, Big Size, Active&#10;XYZ Visa Hub, N3.2, Medium Size, Active"></textarea>
+    </div>
+    <div id="bulk-upload-preview" class="panel-inner helper" style="max-height:140px; overflow-y:auto;">Paste rows and click Validate &amp; Preview before importing.</div>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-secondary" onclick="closeModal('bulk-upload-modal')">Cancel</button>
+      <button type="button" class="btn btn-secondary" onclick="previewBulkAgentImport()">Validate &amp; Preview</button>
+      <button type="button" class="btn btn-primary" id="bulk-import-confirm-btn" onclick="executeBulkAgentImport()" disabled>Import Valid Rows</button>
+    </div>
+  </div>
+</div>
+
+<api-shim></api-shim>
+<script>
+// =========================================================================
+// 1. MASTER REFERENCE DATA & 319 MAPPED AGENTS
+// =========================================================================
+const COUNTRIES = [`Canada`, `UK`, `Germany`, `UAE`, `Europe`];
+const EUROPE_SUBS = [`Ireland`, `France`, `Malta`, `Switzerland`, `Other European`];
+const CATEGORY_HEADS = [`Value Added Services (VAS - Forex/Loans)`, `Coaching`, `Onshore`];
+
+const DEFAULT_ZONES = [
+  { id: `Z_NORTH`, name: `North Zone`, code: `NORTH` },
+  { id: `Z_WEST`, name: `West Zone`, code: `WEST` },
+  { id: `Z_SOUTH`, name: `South Zone`, code: `SOUTH` },
+  { id: `Z_EAST`, name: `East Zone`, code: `EAST` }
+];
+
+const DEFAULT_TEAMS = [
+  { id: `T_N3`, code: `N3`, name: `North B2B Team N3`, zoneId: `Z_NORTH`, leadEmail: `ketan.bagale@kanan.co` },
+  { id: `T_W1`, code: `W1`, name: `West B2B Team W1`, zoneId: `Z_WEST`, leadEmail: `ketan.bagale@kanan.co` },
+  { id: `T_S1`, code: `S1`, name: `South B2B Team S1`, zoneId: `Z_SOUTH`, leadEmail: `` },
+  { id: `T_E1`, code: `E1`, name: `East B2B Team E1`, zoneId: `Z_EAST`, leadEmail: `` }
+];
+
+const DEFAULT_USERS = [
+  { id: `U_ADMIN`, email: `agent.division@kanan.co`, name: `Agent Division`, role: `TOP_ADMIN`, teamId: `ALL`, subTeam: `HQ`, password: `123456`, mustChangePw: true },
+  { id: `U_LEAD_N3`, email: `ketan.bagale@kanan.co`, name: `Ketan Bagale`, role: `TEAM_LEAD`, teamId: `T_N3`, subTeam: `N3`, password: `123456`, mustChangePw: true },
+  { id: `RM_DEEPA`, email: `deepa.rajput@kanan.co`, name: `Deepa Rajput`, role: `RM`, teamId: `T_N3`, subTeam: `N3.1`, password: `123456`, mustChangePw: true },
+  { id: `RM_ADARSH`, email: `kananverma137@gmail.com`, name: `Adarsh Verma`, role: `RM`, teamId: `T_N3`, subTeam: `N3.2`, password: `123456`, mustChangePw: true },
+  { id: `RM_AAKANSHA`, email: `aakansha.kananinternational@gmail.com`, name: `Aakansha Rai`, role: `RM`, teamId: `T_N3`, subTeam: `N3.3`, password: `123456`, mustChangePw: true },
+  { id: `RM_MOHIT`, email: `Kananmohit@gmail.com`, name: `Mohit Ravade`, role: `RM`, teamId: `T_N3`, subTeam: `N3.4`, password: `123456`, mustChangePw: true }
+];
+
+const DEFAULT_VERTICALS = [
+  { id: `VERT_CORE`, head: `Core B2B`, name: `Profiles & Wire Transfers (WT)`, active: true, scope: `GLOBAL`, teamIds: [], targetType: `Both`, isCore: true },
+  { id: `VERT_VAS`, head: `Value Added Services (VAS - Forex/Loans)`, name: `VAS — Education Loans & Forex`, active: true, scope: `GLOBAL`, teamIds: [], targetType: `Both`, isCore: false },
+  { id: `VERT_COACH`, head: `Coaching`, name: `IELTS / PTE / GRE Coaching`, active: true, scope: `GLOBAL`, teamIds: [], targetType: `Number Target`, isCore: false },
+  { id: `VERT_ONSHORE`, head: `Onshore`, name: `Onshore Arrival & GIC Support`, active: false, scope: `SELECTIVE`, teamIds: [`T_N3`], targetType: `Revenue Target`, isCore: false }
+];
+
+// Baseline 2027 Annual Targets (1,650 Profiles & 625 WT)
+const DEFAULT_TARGETS_2027 = [
+  { id: `TGT-01`, rmId: `RM_DEEPA`, country: `Canada`, profiles: 600, wt: 240, verticalId: `VERT_CORE` },
+  { id: `TGT-02`, rmId: `RM_DEEPA`, country: `UK`, profiles: 45, wt: 15, verticalId: `VERT_CORE` },
+  { id: `TGT-03`, rmId: `RM_DEEPA`, country: `Germany`, profiles: 15, wt: 5, verticalId: `VERT_CORE` },
+  { id: `TGT-04`, rmId: `RM_DEEPA`, country: `UAE`, profiles: 8, wt: 3, verticalId: `VERT_CORE` },
+  { id: `TGT-05`, rmId: `RM_DEEPA`, country: `Europe`, profiles: 8, wt: 3, verticalId: `VERT_CORE` },
+
+  { id: `TGT-06`, rmId: `RM_ADARSH`, country: `Canada`, profiles: 350, wt: 125, verticalId: `VERT_CORE` },
+  { id: `TGT-07`, rmId: `RM_ADARSH`, country: `UK`, profiles: 45, wt: 15, verticalId: `VERT_CORE` },
+  { id: `TGT-08`, rmId: `RM_ADARSH`, country: `Germany`, profiles: 15, wt: 5, verticalId: `VERT_CORE` },
+  { id: `TGT-09`, rmId: `RM_ADARSH`, country: `UAE`, profiles: 8, wt: 3, verticalId: `VERT_CORE` },
+  { id: `TGT-10`, rmId: `RM_ADARSH`, country: `Europe`, profiles: 8, wt: 3, verticalId: `VERT_CORE` },
+
+  { id: `TGT-11`, rmId: `RM_AAKANSHA`, country: `Canada`, profiles: 200, wt: 80, verticalId: `VERT_CORE` },
+  { id: `TGT-12`, rmId: `RM_AAKANSHA`, country: `UK`, profiles: 45, wt: 15, verticalId: `VERT_CORE` },
+  { id: `TGT-13`, rmId: `RM_AAKANSHA`, country: `Germany`, profiles: 15, wt: 5, verticalId: `VERT_CORE` },
+  { id: `TGT-14`, rmId: `RM_AAKANSHA`, country: `UAE`, profiles: 6, wt: 2, verticalId: `VERT_CORE` },
+  { id: `TGT-15`, rmId: `RM_AAKANSHA`, country: `Europe`, profiles: 6, wt: 2, verticalId: `VERT_CORE` },
+
+  { id: `TGT-16`, rmId: `RM_MOHIT`, country: `Canada`, profiles: 200, wt: 80, verticalId: `VERT_CORE` },
+  { id: `TGT-17`, rmId: `RM_MOHIT`, country: `UK`, profiles: 45, wt: 15, verticalId: `VERT_CORE` },
+  { id: `TGT-18`, rmId: `RM_MOHIT`, country: `Germany`, profiles: 15, wt: 5, verticalId: `VERT_CORE` },
+  { id: `TGT-19`, rmId: `RM_MOHIT`, country: `UAE`, profiles: 8, wt: 2, verticalId: `VERT_CORE` },
+  { id: `TGT-20`, rmId: `RM_MOHIT`, country: `Europe`, profiles: 8, wt: 2, verticalId: `VERT_CORE` }
+];
+
+// Compact 319 Mapped Portal Agents: Deepa(60), Adarsh(66), Aakansha(71), Mohit(89), Dormant(33)
+const RAW_AGENTS = [
+  [1,`IMMI GLOBE VISA CONSULTANTS`,`RM_DEEPA`,`Medium Size`,`Active`],[2,`GOLDEN EDUCATIONS`,`RM_DEEPA`,`Big Size`,`Active`],[3,`Right Person Immigration Education and Career Consultant`,`RM_DEEPA`,`Small Size`,`Active`],[4,`JVJ EDUCATION LABS`,`RM_DEEPA`,`Big Size`,`Inactive`],[5,`007 IELTS AND VISA CONSULTANCY`,`RM_DEEPA`,`Medium Size`,`Active`],[6,`STUDENTWAY CONSULTANT PVT.LTD.`,`RM_DEEPA`,`Small Size`,`Inactive`],[7,`Learn4exam`,`RM_DEEPA`,`Small Size`,`Inactive`],[8,`Maple Immigrations`,`RM_DEEPA`,`Medium Size`,`Inactive`],[9,`BN Overseas`,`RM_DEEPA`,`Medium Size`,`Active`],[10,`Pineyards - AdmitKard`,`RM_DEEPA`,`Medium Size`,`Inactive`],
+  [11,`Corona Educational Services`,`RM_DEEPA`,`Medium Size`,`Active`],[12,`AVP IMMIGRATION SERVICES`,`RM_DEEPA`,`Small Size`,`Inactive`],[13,`Ernav Enterprises`,`RM_DEEPA`,`Small Size`,`Active`],[14,`Axis International Education Consultant`,`RM_DEEPA`,`Medium Size`,`Inactive`],[15,`CIIC - Chandigarh IELTS and Immigration Centre`,`RM_DEEPA`,`Medium Size`,`Inactive`],[16,`SKY DREAM`,`RM_DEEPA`,`Small Size`,`Inactive`],[17,`Woodpeck Immigration`,`RM_DEEPA`,`Medium Size`,`Active`],[18,`West Highlander Immigration`,`RM_DEEPA`,`Medium Size`,`Inactive`],[19,`VIEC`,`RM_DEEPA`,`Big Size`,`Active`],[20,`THE PTE SCHOOL`,`RM_DEEPA`,`Small Size`,`Active`],
+  [21,`SRIST IMMIGRATION`,`RM_DEEPA`,`Medium Size`,`Active`],[22,`Shine Consultant`,`RM_DEEPA`,`Medium Size`,`Active`],[23,`Rajveer Chahal Education Consultant`,`RM_DEEPA`,`Big Size`,`Active`],[24,`Pargaas International`,`RM_DEEPA`,`Small Size`,`Inactive`],[25,`Jaison Immigration`,`RM_DEEPA`,`Medium Size`,`Active`],[26,`Globizz Overseas Consultants`,`RM_DEEPA`,`Medium Size`,`Active`],[27,`Irenic International Education Services`,`RM_DEEPA`,`Medium Size`,`Active`],[28,`Global Reach (Aus) Pty Ltd`,`RM_DEEPA`,`Big Size`,`Active`],[29,`EDUWINGS GLOBAL`,`RM_DEEPA`,`Big Size`,`Active`],[30,`COMPETITION ACADEMY`,`RM_DEEPA`,`Big Size`,`Active`],
+  [31,`BULLS VISA SOLUTIONS PVT LTD`,`RM_DEEPA`,`Medium Size`,`Active`],[32,`Aware visa Immigration Private Limited`,`RM_DEEPA`,`Small Size`,`Active`],[33,`AUSTRALIAN VISA AND IMMIGRATION SERVICES`,`RM_DEEPA`,`Big Size`,`Active`],[34,`Vazir Immigration Services`,`RM_DEEPA`,`Small Size`,`Inactive`],[35,`Globus Overseas Consulting Pvt Ltd`,`RM_DEEPA`,`Big Size`,`Active`],[36,`Aussizz Migration & Education Consultants`,`RM_DEEPA`,`Medium Size`,`Inactive`],[37,`CHARLIES SCHOOL OF ENGLISH`,`RM_DEEPA`,`Small Size`,`Inactive`],[38,`GLOBAL BRIJ CAREER CONSULTANT`,`RM_DEEPA`,`Small Size`,`Inactive`],[39,`Alpha Immigration & Educational Consultant`,`RM_DEEPA`,`Small Size`,`Active`],[40,`Passion Overseas`,`RM_DEEPA`,`Medium Size`,`Active`],
+  [41,`9INE OVERSEAS`,`RM_DEEPA`,`Medium Size`,`Active`],[42,`QuickFly Education Pvt. Ltd.`,`RM_DEEPA`,`Medium Size`,`Active`],[43,`Future First Immigration`,`RM_DEEPA`,`Small Size`,`Active`],[44,`CROWN ABROAD CONSULTANTS`,`RM_DEEPA`,`Small Size`,`Active`],[45,`HASHTAG INSTITUTE OF LEARNING LLP`,`RM_DEEPA`,`Small Size`,`Active`],[46,`7seas immigration consultancy Services`,`RM_DEEPA`,`Small Size`,`Inactive`],[47,`Career Creators`,`RM_DEEPA`,`Medium Size`,`Inactive`],[48,`BrainEdge Education Private Limited`,`RM_DEEPA`,`Small Size`,`Inactive`],[49,`ELITE EDUCATION`,`RM_DEEPA`,`Small Size`,`Inactive`],[50,`Indus Foreign Education`,`RM_DEEPA`,`Small Size`,`Inactive`],
+  [51,`Star Makers Study Abroad`,`RM_DEEPA`,`Small Size`,`Inactive`],[52,`Cova Consultancy`,`RM_DEEPA`,`Small Size`,`Inactive`],[53,`BOSS INTERNATIONAL STUDIES PVT.LTD`,`RM_DEEPA`,`Medium Size`,`Inactive`],[54,`Terminal 3 Immigration Consultants Pvt. Ltd`,`RM_DEEPA`,`Small Size`,`Inactive`],[55,`Amar Immigration Consultants`,`RM_DEEPA`,`Small Size`,`Active`],[56,`VPS GLOBAL`,`RM_DEEPA`,`Small Size`,`Inactive`],[57,`Melvic Immigration`,`RM_DEEPA`,`Small Size`,`Inactive`],[58,`FUTURE PLANET ASSOCIATES PVT LTD`,`RM_DEEPA`,`Small Size`,`Active`],[59,`Logic Immigration Consultant`,`RM_DEEPA`,`Small Size`,`Inactive`],[60,`Ami Associates`,`RM_DEEPA`,`Small Size`,`Active`],
+  [61,`EMCXX Global Services Inc.`,`RM_ADARSH`,`Big Size`,`Active`],[62,`Academic Yatra`,`RM_ADARSH`,`Medium Size`,`Active`],[63,`Stargaze Education Hub`,`RM_ADARSH`,`Medium Size`,`Active`],[64,`THRIVING CAREERS`,`RM_ADARSH`,`Medium Size`,`Inactive`],[65,`Visas Voyages`,`RM_ADARSH`,`Medium Size`,`Active`],[66,`Future Shapers Consultants`,`RM_ADARSH`,`Medium Size`,`Active`],[67,`Studyplus Visa and Education Pvt. Ltd.`,`RM_ADARSH`,`Medium Size`,`Active`],[68,`Career Leap ( A.I Learning Destination)`,`RM_ADARSH`,`Unassigned`,`Inactive`],[69,`CREST OVERSEAS & ENGLISH INSTITUTE`,`RM_ADARSH`,`Small Size`,`Active`],[70,`Achievers International`,`RM_ADARSH`,`Small Size`,`Inactive`],
+  [71,`Landmark Immigration Consultant Private Limited`,`RM_ADARSH`,`Big Size`,`Active`],[72,`Ocean Blue International Education`,`RM_ADARSH`,`Medium Size`,`Inactive`],[73,`Dreamway Education and Immigration`,`RM_ADARSH`,`Medium Size`,`Inactive`],[74,`Quest Immigration Education Consultant LLP`,`RM_ADARSH`,`Unassigned`,`Active`],[75,`Jaidka Institute`,`RM_ADARSH`,`Unassigned`,`Active`],[76,`Global Education Pathways`,`RM_ADARSH`,`Unassigned`,`Active`],[77,`Uniallianz education Pvt Ltd`,`RM_ADARSH`,`Unassigned`,`Inactive`],[78,`Karam Foreign Education Advisor`,`RM_ADARSH`,`Unassigned`,`Inactive`],[79,`Future Shapers Visa Services - Khanna`,`RM_ADARSH`,`Medium Size`,`Active`],[80,`Aulakh Immigration`,`RM_ADARSH`,`Unassigned`,`Inactive`],
+  [81,`SID Global Immigration`,`RM_ADARSH`,`Unassigned`,`Active`],[82,`Vizzkart Global`,`RM_ADARSH`,`Small Size`,`Active`],[83,`360 College Review Pvt Ltd`,`RM_ADARSH`,`Unassigned`,`Inactive`],[84,`The London Academy`,`RM_ADARSH`,`Unassigned`,`Inactive`],[85,`Globalz Educational and Immigration Services`,`RM_ADARSH`,`Unassigned`,`Active`],[86,`BRAINTREE`,`RM_ADARSH`,`Unassigned`,`Inactive`],[87,`WISE ADVICE OVERSEAS SERVICES`,`RM_ADARSH`,`Medium Size`,`Inactive`],[88,`BestEn Institute`,`RM_ADARSH`,`Medium Size`,`Active`],[89,`7 Star Immigration Consultancy Inc.`,`RM_ADARSH`,`Unassigned`,`Inactive`],[90,`FLAMES IMMIGRATION & CONSULTANCY`,`RM_ADARSH`,`Medium Size`,`Active`],
+  [91,`Vision Overseas`,`RM_ADARSH`,`Unassigned`,`Active`],[92,`Richi Educations`,`RM_ADARSH`,`Unassigned`,`Active`],[93,`Ak Consultant Immigration`,`RM_ADARSH`,`Unassigned`,`Inactive`],[94,`Intellect Transoceanic Pvt Ltd`,`RM_ADARSH`,`Unassigned`,`Inactive`],[95,`HEAVEN CROSS GLOBAL EDUCATION MISSION`,`RM_ADARSH`,`Unassigned`,`Inactive`],[96,`Visa Link`,`RM_ADARSH`,`Unassigned`,`Inactive`],[97,`Brainwave Institution`,`RM_ADARSH`,`Unassigned`,`Inactive`],[98,`First Step Study Abroad`,`RM_ADARSH`,`Unassigned`,`Inactive`],[99,`VISA WORLD SERVICES`,`RM_ADARSH`,`Unassigned`,`Inactive`],[100,`AKAMAI STUDY ABROAD`,`RM_ADARSH`,`Small Size`,`Active`],
+  [101,`StudyNsettle Educational Services`,`RM_ADARSH`,`Unassigned`,`Inactive`],[102,`GURUKUL GLOBAL SERVICES`,`RM_ADARSH`,`Unassigned`,`Inactive`],[103,`Kytero Immigration Pvt. Ltd.`,`RM_ADARSH`,`Unassigned`,`Inactive`],[104,`SMARTERS`,`RM_ADARSH`,`Unassigned`,`Inactive`],[105,`Ocean of Dreams`,`RM_ADARSH`,`Unassigned`,`Inactive`],[106,`Grover'z IELTS & Immigration Consultants`,`RM_ADARSH`,`Medium Size`,`Inactive`],[107,`Carpe Diem Education Pvt Ltd`,`RM_ADARSH`,`Medium Size`,`Inactive`],[108,`Arya Immigration`,`RM_ADARSH`,`Unassigned`,`Inactive`],[109,`CAMFORD ENGLISH ACADEMY`,`RM_ADARSH`,`Unassigned`,`Inactive`],[110,`DTECH EDUCATION AND IMMIGRATION`,`RM_ADARSH`,`Unassigned`,`Inactive`],
+  [111,`THE CAMBRIDGE IMMIGRATION & EDUCATIONAL SERVICES`,`RM_ADARSH`,`Unassigned`,`Inactive`],[112,`Star Immigration`,`RM_ADARSH`,`Unassigned`,`Inactive`],[113,`Aryan Consultant`,`RM_ADARSH`,`Unassigned`,`Inactive`],[114,`Stepz Ahead Immigration Pvt Ltd`,`RM_ADARSH`,`Unassigned`,`Inactive`],[115,`THE VISA HOUSE`,`RM_ADARSH`,`Unassigned`,`Inactive`],[116,`Uev immigration`,`RM_ADARSH`,`Small Size`,`Active`],[117,`N & M - The Immigration Hub`,`RM_ADARSH`,`Small Size`,`Active`],[118,`Milestone Education Group`,`RM_ADARSH`,`Big Size`,`Active`],[119,`M.M. INTERNATIONAL`,`RM_ADARSH`,`Small Size`,`Inactive`],[120,`DREAM MERCHANT IMMIGRATION`,`RM_ADARSH`,`Medium Size`,`Active`],
+  [121,`Guru Kirpa Computer PTE & IELTS Institute`,`RM_ADARSH`,`Big Size`,`Active`],[122,`Kmindz Advisory Services`,`RM_ADARSH`,`Big Size`,`Active`],[123,`Brainwave Education & Immigration service`,`RM_ADARSH`,`Medium Size`,`Inactive`],[124,`Aster Foreign Education Consultants`,`RM_ADARSH`,`Small Size`,`Inactive`],[125,`THE DELHI TRAVELS`,`RM_ADARSH`,`Small Size`,`Inactive`],[126,`Can Visa`,`RM_ADARSH`,`Medium Size`,`Inactive`],
+  [127,`Sidak Immigration Services`,`RM_AAKANSHA`,`Unassigned`,`Active`],[128,`WE-R-WRITERS (Global Visa Services)`,`RM_AAKANSHA`,`Unassigned`,`Active`],[129,`Fortune Education Advisor & Consultants`,`RM_AAKANSHA`,`Big Size`,`Active`],[130,`Global Edtechs Services Limited`,`RM_AAKANSHA`,`Unassigned`,`Inactive`],[131,`Meridian consultancy`,`RM_AAKANSHA`,`Unassigned`,`Active`],[132,`Golden Globe Education & Migration Consultants`,`RM_AAKANSHA`,`Unassigned`,`Inactive`],[133,`Eagles Immigration Services`,`RM_AAKANSHA`,`Unassigned`,`Inactive`],[134,`CSS Immigration`,`RM_AAKANSHA`,`Unassigned`,`Inactive`],[135,`Smart Immigration and Education Services`,`RM_AAKANSHA`,`Unassigned`,`Inactive`],[136,`CANADA PLACEMENT AND IMMIGRATION CONSULTANCY`,`RM_AAKANSHA`,`Unassigned`,`Inactive`],
+  [137,`Gurukul`,`RM_AAKANSHA`,`Unassigned`,`Inactive`],[138,`VIBHA CONSULTANTS`,`RM_AAKANSHA`,`Unassigned`,`Inactive`],[139,`Giptech Education`,`RM_AAKANSHA`,`Unassigned`,`Inactive`],[140,`ICADMUS EDUTECH GROUP`,`RM_AAKANSHA`,`Small Size`,`Inactive`],[141,`Kathuria Visa Consultants`,`RM_AAKANSHA`,`Big Size`,`Inactive`],[142,`RIVYAREET OVERSEAS CONSULTANTS`,`RM_AAKANSHA`,`Unassigned`,`Inactive`],[143,`SSC Education Abroad`,`RM_AAKANSHA`,`Medium Size`,`Active`],[144,`GO ABROAD CONSULTANTS`,`RM_AAKANSHA`,`Unassigned`,`Inactive`],[145,`BRIGHTWAY GROUP KHANNA`,`RM_AAKANSHA`,`Unassigned`,`Inactive`],[146,`Par Excellence International`,`RM_AAKANSHA`,`Unassigned`,`Active`],
+  [147,`Sunshine Institute`,`RM_AAKANSHA`,`Unassigned`,`Inactive`],[148,`Eliz Immigration`,`RM_AAKANSHA`,`Small Size`,`Inactive`],[149,`C S Consultant`,`RM_AAKANSHA`,`Medium Size`,`Inactive`],[150,`Sure Can Education Inc.`,`RM_AAKANSHA`,`Medium Size`,`Inactive`],[151,`Fly Can Education Solutions`,`RM_AAKANSHA`,`Medium Size`,`Inactive`],[152,`WEBCOM`,`RM_AAKANSHA`,`Medium Size`,`Inactive`],[153,`Crown Immigration Consultancy Services Pvt. Ltd`,`RM_AAKANSHA`,`Medium Size`,`Inactive`],[154,`SHIKSHAMED`,`RM_AAKANSHA`,`Unassigned`,`Inactive`],[155,`Overland visas & immigration`,`RM_AAKANSHA`,`Unassigned`,`Inactive`],[156,`MAGPIE IMMIGRATION SERVICES`,`RM_AAKANSHA`,`Unassigned`,`Inactive`],
+  [157,`Goodwill Immigration Services`,`RM_AAKANSHA`,`Unassigned`,`Inactive`],[158,`Immigration Law Masters`,`RM_AAKANSHA`,`Unassigned`,`Inactive`],[159,`NHIS`,`RM_AAKANSHA`,`Medium Size`,`Active`],[160,`Trackers Educational`,`RM_AAKANSHA`,`Big Size`,`Active`],[161,`Rightway Education Consultants`,`RM_AAKANSHA`,`Big Size`,`Active`],[162,`Universal Immigration`,`RM_AAKANSHA`,`Unassigned`,`Inactive`],[163,`Univisa Consultants`,`RM_AAKANSHA`,`Unassigned`,`Active`],[164,`UYD Unlock Your Dreams`,`RM_AAKANSHA`,`Unassigned`,`Inactive`],[165,`Asia Pacific Group - Mohali`,`RM_AAKANSHA`,`Unassigned`,`Active`],[166,`D-SQUARE VISA`,`RM_AAKANSHA`,`Big Size`,`Active`],
+  [167,`ASR Education`,`RM_AAKANSHA`,`Unassigned`,`Active`],[168,`Miglaw Consultants Inc.`,`RM_AAKANSHA`,`Unassigned`,`Inactive`],[169,`Go Can Immigration Services`,`RM_AAKANSHA`,`Unassigned`,`Active`],[170,`STIC INFOTE`,`RM_AAKANSHA`,`Unassigned`,`Inactive`],[171,`ORGANIC VISA`,`RM_AAKANSHA`,`Big Size`,`Active`],[172,`Someshwar Overseas`,`RM_AAKANSHA`,`Unassigned`,`Inactive`],[173,`IKON IMMIGRATION CONSULTANTS`,`RM_AAKANSHA`,`Unassigned`,`Active`],[174,`SHRI SAHIB EDUCATIONAL SERVICES`,`RM_AAKANSHA`,`Unassigned`,`Active`],[175,`15766401 Canada Inc.`,`RM_AAKANSHA`,`Unassigned`,`Active`],[176,`Global Visa Services`,`RM_AAKANSHA`,`Unassigned`,`Inactive`],
+  [177,`Rio immigration Consultants`,`RM_AAKANSHA`,`Unassigned`,`Active`],[178,`SACHDEVARECRUITERS`,`RM_AAKANSHA`,`Unassigned`,`Active`],[179,`Waves Educations`,`RM_AAKANSHA`,`Unassigned`,`Active`],[180,`Genius Harbor`,`RM_AAKANSHA`,`Unassigned`,`Inactive`],[181,`CORAL OVERSEAS STUDY`,`RM_AAKANSHA`,`Big Size`,`Inactive`],[182,`Scholastic Immigration Lawyers & Immigration Pvt Ltd`,`RM_AAKANSHA`,`Medium Size`,`Active`],[183,`MAXWORTH`,`RM_AAKANSHA`,`Big Size`,`Active`],[184,`CW International Inc.`,`RM_AAKANSHA`,`Big Size`,`Active`],[185,`Jet Overseas - Everyday English`,`RM_AAKANSHA`,`Unassigned`,`Inactive`],[186,`Grandway Immigration Services`,`RM_AAKANSHA`,`Unassigned`,`Inactive`],
+  [187,`Globe Immigration Consultancy`,`RM_AAKANSHA`,`Unassigned`,`Inactive`],[188,`A SUNRAYS IMMIGRATION`,`RM_AAKANSHA`,`Unassigned`,`Inactive`],[189,`NEW CAMBRIDGE CONSULTANCY AND IELTS`,`RM_AAKANSHA`,`Medium Size`,`Inactive`],[190,`Halls of Immigration`,`RM_AAKANSHA`,`Unassigned`,`Inactive`],[191,`Bebe Nanki Services`,`RM_AAKANSHA`,`Unassigned`,`Active`],[192,`APJ OVERSEAS AND EDUCATIONAL SERVICES`,`RM_AAKANSHA`,`Unassigned`,`Active`],[193,`Trust Convos`,`RM_AAKANSHA`,`Unassigned`,`Inactive`],[194,`PADDA IMMIGRATION AND EDUCATION CONSULTANCY`,`RM_AAKANSHA`,`Medium Size`,`Active`],[195,`White Slate`,`RM_AAKANSHA`,`Unassigned`,`Active`],[196,`Immigration Zone`,`RM_AAKANSHA`,`Unassigned`,`Inactive`],[197,`Horizon High Immigration Services`,`RM_AAKANSHA`,`Unassigned`,`Inactive`],
+  [198,`SIDHU TRAVELS AND IMMIGRATION`,`RM_MOHIT`,`Unassigned`,`Active`],[199,`VISIONWAY IELTS AND IMMIGRATION PVT LTD`,`RM_MOHIT`,`Big Size`,`Inactive`],[200,`Indian Guardian`,`RM_MOHIT`,`Unassigned`,`Active`],[201,`Baya Educational Services`,`RM_MOHIT`,`Medium Size`,`Active`],[202,`Alliance-Monde`,`RM_MOHIT`,`Unassigned`,`Inactive`],[203,`MIND POWER IELTS AND IMMIGRATION`,`RM_MOHIT`,`Unassigned`,`Inactive`],[204,`MapMyUni`,`RM_MOHIT`,`Unassigned`,`Inactive`],[205,`MARUTI VISA`,`RM_MOHIT`,`Unassigned`,`Inactive`],[206,`9B IELTS & Immigration Services`,`RM_MOHIT`,`Unassigned`,`Inactive`],[207,`HRM INTERNATIONAL IMMIGRATION PVT. LTD.`,`RM_MOHIT`,`Medium Size`,`Inactive`],
+  [208,`Seacoast Immigration solutions inc.`,`RM_MOHIT`,`Unassigned`,`Inactive`],[209,`Meta Consultancy`,`RM_MOHIT`,`Small Size`,`Active`],[210,`Onboard Immigration`,`RM_MOHIT`,`Unassigned`,`Inactive`],[211,`SPECTRUM OVERSEAS`,`RM_MOHIT`,`Big Size`,`Active`],[212,`Safeway Immigration Consultants Pvt. Ltd.`,`RM_MOHIT`,`Medium Size`,`Inactive`],[213,`StudyPedia Services Private Limited`,`RM_MOHIT`,`Unassigned`,`Inactive`],[214,`Nobatram Forex Pvt Ltd`,`RM_MOHIT`,`Unassigned`,`Inactive`],[215,`Puneet Immigration Solutions`,`RM_MOHIT`,`Medium Size`,`Active`],[216,`The Matter Creators`,`RM_MOHIT`,`Unassigned`,`Active`],[217,`Intelligentsia Overseas Solutions`,`RM_MOHIT`,`Medium Size`,`Active`],
+  [218,`Visa Winner Consultants`,`RM_MOHIT`,`Big Size`,`Active`],[219,`Sizzling Career`,`RM_MOHIT`,`Medium Size`,`Active`],[220,`REALTOR IIC PVT LTD`,`RM_MOHIT`,`Unassigned`,`Inactive`],[221,`Rightway Immigration`,`RM_MOHIT`,`Big Size`,`Active`],[222,`Ocean overseas`,`RM_MOHIT`,`Small Size`,`Active`],[223,`TRUESTONE`,`RM_MOHIT`,`Unassigned`,`Inactive`],[224,`STAR OVERSEAS`,`RM_MOHIT`,`Unassigned`,`Active`],[225,`Educastles Abroad Services`,`RM_MOHIT`,`Unassigned`,`Inactive`],[226,`2WAY OVERSEAS`,`RM_MOHIT`,`Unassigned`,`Inactive`],[227,`Western Visa Group of Companies`,`RM_MOHIT`,`Unassigned`,`Inactive`],
+  [228,`SYMBOLIC IMMIGRATION`,`RM_MOHIT`,`Unassigned`,`Inactive`],[229,`AOSL (ACADEMY OF STRUCTURAL LEARNING)`,`RM_MOHIT`,`Unassigned`,`Inactive`],[230,`GLOBAL TRAVEL VISA SOLUTION`,`RM_MOHIT`,`Unassigned`,`Inactive`],[231,`RUDRA CONSULTANTS`,`RM_MOHIT`,`Unassigned`,`Inactive`],[232,`Rising Careers Private Limited`,`RM_MOHIT`,`Unassigned`,`Inactive`],[233,`Time International Immigration`,`RM_MOHIT`,`Unassigned`,`Inactive`],[234,`Taniya English Academy`,`RM_MOHIT`,`Unassigned`,`Inactive`],[235,`Innovative Engineers`,`RM_MOHIT`,`Unassigned`,`Inactive`],[236,`Magnus Visa`,`RM_MOHIT`,`Unassigned`,`Inactive`],[237,`Panache Immigration & Education Consultant Pvt Ltd.`,`RM_MOHIT`,`Unassigned`,`Inactive`],
+  [238,`APBH Consulting`,`RM_MOHIT`,`Unassigned`,`Inactive`],[239,`SHINE TRAVELS`,`RM_MOHIT`,`Unassigned`,`Inactive`],[240,`GS Global Visa Solutions`,`RM_MOHIT`,`Unassigned`,`Active`],[241,`HOPE IMMIGRATION PVT. LTD`,`RM_MOHIT`,`Unassigned`,`Inactive`],[242,`MANNY NANNY INTERNATIONAL INSTITUTE`,`RM_MOHIT`,`Unassigned`,`Active`],[243,`PATHWAY OVERSEAS`,`RM_MOHIT`,`Unassigned`,`Active`],[244,`KPCACADEMY`,`RM_MOHIT`,`Unassigned`,`Inactive`],[245,`Auzworld Migration`,`RM_MOHIT`,`Unassigned`,`Active`],[246,`FLY TIME EDUCATION CONSULTANTS`,`RM_MOHIT`,`Unassigned`,`Active`],[247,`BLESSED PATHWAYS IMMIGRATION`,`RM_MOHIT`,`Unassigned`,`Active`],
+  [248,`The Visa World`,`RM_MOHIT`,`Unassigned`,`Inactive`],[249,`The Tyro Zone`,`RM_MOHIT`,`Small Size`,`Active`],[250,`Skylink Immigration Consultancy`,`RM_MOHIT`,`Unassigned`,`Inactive`],[251,`White Shade Visa Consultancy`,`RM_MOHIT`,`Medium Size`,`Active`],[252,`Let's Lead Educationals`,`RM_MOHIT`,`Unassigned`,`Inactive`],[253,`IMPERO EDUCATION POINT`,`RM_MOHIT`,`Unassigned`,`Inactive`],[254,`DUGGAL OVERSEAS`,`RM_MOHIT`,`Medium Size`,`Inactive`],[255,`Visa Care Global Services`,`RM_MOHIT`,`Medium Size`,`Active`],[256,`Bright Mind Mentor`,`RM_MOHIT`,`Unassigned`,`Inactive`],[257,`WIDER WORLD CONSULTANTS PRIVATE LTD`,`RM_MOHIT`,`Unassigned`,`Active`],
+  [258,`Ascent Consultants & Education`,`RM_MOHIT`,`Unassigned`,`Active`],[259,`Global Steps Education & Immigration Services`,`RM_MOHIT`,`Unassigned`,`Active`],[260,`Applyway Study Abroad Private Limited`,`RM_MOHIT`,`Unassigned`,`Active`],[261,`New Beginning Immigration`,`RM_MOHIT`,`Unassigned`,`Active`],[262,`Webberz Edu`,`RM_MOHIT`,`Medium Size`,`Active`],[263,`Trivedi Overseas Education Services`,`RM_MOHIT`,`Medium Size`,`Active`],[264,`Rebel Academy`,`RM_MOHIT`,`Medium Size`,`Active`],[265,`Barfani Overseas Services`,`RM_MOHIT`,`Unassigned`,`Active`],[266,`Adya Global Education Services`,`RM_MOHIT`,`Unassigned`,`Inactive`],[267,`J&k Education groups`,`RM_MOHIT`,`Unassigned`,`Inactive`],
+  [268,`CAREERS At ABROAD`,`RM_MOHIT`,`Medium Size`,`Inactive`],[269,`Koala Studies`,`RM_MOHIT`,`Unassigned`,`Inactive`],[270,`HELPLINE FOR IELTS LANGUAGE SCHOOL`,`RM_MOHIT`,`Unassigned`,`Inactive`],[271,`THE VISA TOWN`,`RM_MOHIT`,`Medium Size`,`Active`],[272,`Rapid Visa Overseas Consultant`,`RM_MOHIT`,`Unassigned`,`Inactive`],[273,`CITY OVERSEAS`,`RM_MOHIT`,`Unassigned`,`Active`],[274,`Bigbyte Innovations Pvt. Ltd.`,`RM_MOHIT`,`Unassigned`,`Inactive`],[275,`GCIS COMPANY`,`RM_MOHIT`,`Small Size`,`Active`],[276,`Sikander Immigration Pvt. Ltd`,`RM_MOHIT`,`Unassigned`,`Inactive`],[277,`Khannaz International Immigration`,`RM_MOHIT`,`Unassigned`,`Inactive`],
+  [278,`HARSH PAHWA REGISTRATION & ACCOUNTING HOUSE LLP`,`RM_MOHIT`,`Unassigned`,`Inactive`],[279,`MAA DURGA OVERSEAS`,`RM_MOHIT`,`Unassigned`,`Active`],[280,`MU IMMIGRATION CONSULTANCY SERVICES`,`RM_MOHIT`,`Unassigned`,`Inactive`],[281,`I Talk Study Abroad`,`RM_MOHIT`,`Unassigned`,`Inactive`],[282,`DREAMZ ABROADZ PVT LTD`,`RM_MOHIT`,`Unassigned`,`Active`],[283,`D Global Immigration`,`RM_MOHIT`,`Unassigned`,`Active`],[284,`Everest Educational Services`,`RM_MOHIT`,`Big Size`,`Inactive`],[285,`ALTRU IMMIGRATION & EDUCATION SERVICES`,`RM_MOHIT`,`Unassigned`,`Inactive`],[286,`PATHWAY KNOWELEDGE RESOURCE PRIVATE LIMITED`,`RM_MOHIT`,`Unassigned`,`Inactive`],
+  [287,`TIS CONSULTANT`,`DORMANT`,`Unassigned`,`Dormant`],[288,`Bright Stone`,`DORMANT`,`Unassigned`,`Dormant`],[289,`Eduledge`,`DORMANT`,`Unassigned`,`Dormant`],[290,`Success Forum Immigration`,`DORMANT`,`Unassigned`,`Dormant`],[291,`INTERNATIONAL EDUCATION SERVICES & CONSULTANCY - IESC`,`DORMANT`,`Unassigned`,`Dormant`],[292,`Study Next Global`,`DORMANT`,`Unassigned`,`Dormant`],[293,`Walson The Career Counselor`,`DORMANT`,`Unassigned`,`Dormant`],[294,`Unteched Private Limited`,`DORMANT`,`Unassigned`,`Dormant`],[295,`Shri Ram Consultants`,`DORMANT`,`Unassigned`,`Dormant`],[296,`Red Leaf Immigration`,`DORMANT`,`Unassigned`,`Dormant`],
+  [297,`Ladderz Education Overseas`,`DORMANT`,`Unassigned`,`Dormant`],[298,`TJK TRAVELS INDIA PVT LTD.`,`DORMANT`,`Unassigned`,`Dormant`],[299,`Speedy Overseas`,`DORMANT`,`Unassigned`,`Dormant`],[300,`Ranjit Overseas`,`DORMANT`,`Unassigned`,`Dormant`],[301,`New Idea Immigration`,`DORMANT`,`Unassigned`,`Dormant`],[302,`Sparkzo Consultancy`,`DORMANT`,`Unassigned`,`Dormant`],[303,`Kanan Inc Haryana`,`DORMANT`,`Unassigned`,`Dormant`],[304,`Best Academy`,`DORMANT`,`Unassigned`,`Dormant`],[305,`OC EDUCATION CONSULTANTS`,`DORMANT`,`Unassigned`,`Dormant`],[306,`ORBIS OVERSEAS`,`DORMANT`,`Unassigned`,`Dormant`],
+  [307,`SIR MARSHAL TOURISM CORPORATION`,`DORMANT`,`Unassigned`,`Dormant`],[308,`BULAWA INTERNATIONAL ACADEMY LLP`,`DORMANT`,`Unassigned`,`Dormant`],[309,`ARKOS OVERSEAS COUNSEL CORP`,`DORMANT`,`Unassigned`,`Dormant`],[310,`NKV OVERSEAS EDUCATION LLP`,`DORMANT`,`Unassigned`,`Dormant`],[311,`CAREER POWER ACADEMY PRIVATE LIMITED`,`DORMANT`,`Unassigned`,`Dormant`],[312,`Redcliffe International`,`DORMANT`,`Unassigned`,`Dormant`],[313,`RAGHUVEER RANDHIR TRAILBLAZERS PVT. LTD`,`DORMANT`,`Unassigned`,`Dormant`],[314,`Instavisa Private Limited`,`DORMANT`,`Unassigned`,`Dormant`],[315,`JUPITER PLANET OVERSEAS CONSULTANT`,`DORMANT`,`Unassigned`,`Dormant`],[316,`Aum Global`,`DORMANT`,`Unassigned`,`Dormant`],
+  [317,`ACE (Advanced Careers & Education) IMMIGRATION`,`DORMANT`,`Unassigned`,`Dormant`],[318,`Kanan Ambala`,`DORMANT`,`Unassigned`,`Dormant`],[319,`Kanan Yamunanagar`,`DORMANT`,`Unassigned`,`Dormant`]
+];
+
+function buildAgentsList() {
+  return RAW_AGENTS.map(function(row) {
+    const sr = row[0], rmId = row[2];
+    return {
+      id: `AG-` + String(sr).padStart(4, `0`),
+      name: row[1],
+      rmId: rmId,
+      teamId: `T_N3`,
+      category: row[3],
+      status: row[4],
+      remarks: row[4] === `Dormant` ? `N3.6 Dormant Pool` : (row[4] === `Active` ? `Active B2B Partner` : `No Recent Activity`),
+      history: []
+    };
+  });
+}
+
+function buildSeedEntries() {
+  const seeds = [
+    [`2027-01-05`,`RM_DEEPA`,`AG-0002`,`Canada`,`VERT_CORE`,14,6,0,`Early Jan intake batch`,true],
+    [`2027-01-06`,`RM_DEEPA`,`AG-0019`,`Canada`,`VERT_CORE`,11,4,0,`VIEC bulk profiles`,true],
+    [`2027-01-07`,`RM_DEEPA`,`AG-0028`,`UK`,`VERT_CORE`,5,2,0,`Global Reach UK cohort`,true],
+    [`2027-01-08`,`RM_DEEPA`,`AG-0029`,`Germany`,`VERT_CORE`,3,1,0,`Eduwings STEM leads`,true],
+    [`2027-01-11`,`RM_DEEPA`,`AG-0035`,`Canada`,`VERT_CORE`,16,7,0,`Globus priority files`,true],
+    [`2027-01-12`,`RM_DEEPA`,`AG-0001`,`UAE`,`VERT_CORE`,2,1,0,`Immi Globe UAE intake`,true],
+    [`2027-01-14`,`RM_DEEPA`,`AG-0023`,`Europe`,`VERT_CORE`,2,1,0,`Ireland sub-category`,false],
+    [`2027-01-05`,`RM_ADARSH`,`AG-0061`,`Canada`,`VERT_CORE`,12,5,0,`EMCXX Jan cohort`,true],
+    [`2027-01-07`,`RM_ADARSH`,`AG-0071`,`Canada`,`VERT_CORE`,10,4,0,`Landmark batch`,true],
+    [`2027-01-09`,`RM_ADARSH`,`AG-0118`,`UK`,`VERT_CORE`,4,2,0,`Milestone UK offers`,true],
+    [`2027-01-11`,`RM_ADARSH`,`AG-0121`,`Germany`,`VERT_CORE`,2,1,0,`Guru Kirpa APS`,true],
+    [`2027-01-13`,`RM_ADARSH`,`AG-0122`,`UAE`,`VERT_CORE`,2,1,0,`Kmindz Dubai intake`,false],
+    [`2027-01-06`,`RM_AAKANSHA`,`AG-0129`,`Canada`,`VERT_CORE`,8,3,0,`Fortune Edu Canada`,true],
+    [`2027-01-08`,`RM_AAKANSHA`,`AG-0160`,`UK`,`VERT_CORE`,5,2,0,`Trackers UK files`,true],
+    [`2027-01-10`,`RM_AAKANSHA`,`AG-0161`,`Canada`,`VERT_CORE`,7,3,0,`Rightway Edu intake`,true],
+    [`2027-01-12`,`RM_AAKANSHA`,`AG-0171`,`Europe`,`VERT_CORE`,2,1,0,`Organic Visa France`,false],
+    [`2027-01-06`,`RM_MOHIT`,`AG-0211`,`Canada`,`VERT_CORE`,9,4,0,`Spectrum Jan batch`,true],
+    [`2027-01-08`,`RM_MOHIT`,`AG-0218`,`Canada`,`VERT_CORE`,8,3,0,`Visa Winner files`,true],
+    [`2027-01-10`,`RM_MOHIT`,`AG-0221`,`UK`,`VERT_CORE`,4,2,0,`Rightway UK batch`,true],
+    [`2027-01-13`,`RM_MOHIT`,`AG-0262`,`Germany`,`VERT_CORE`,3,1,0,`Webberz Germany`,false],
+    [`2027-01-14`,`RM_MOHIT`,`AG-0264`,`UAE`,`VERT_CORE`,2,0,0,`Rebel Academy UAE`,false],
+    [`2027-01-14`,`RM_DEEPA`,`AG-0002`,`Canada`,`VERT_VAS`,4,0,240000,`GIC + Forex disbursement`,true]
+  ];
+  return seeds.map(function(s, idx) {
+    return {
+      id: `ENT-` + String(idx + 1).padStart(4, `0`),
+      date: s[0], rmId: s[1], agentId: s[2], country: s[3], subCountry: s[3] === `Europe` ? `Ireland` : ``,
+      verticalId: s[4], profiles: s[5], wt: s[6], revenue: s[7], remarks: s[8],
+      locked: s[9], status: s[9] ? `Submitted & Locked` : `Draft`, updatedAt: s[0] + `T16:30:00Z`
+    };
+  });
+}
+
+// =========================================================================
+// 2. APPLICATION STATE & PERSISTENCE (notebookAppApi)
+// =========================================================================
+let appState = {
+  displayMode: `light-glass`,
+  accentPalette: `blue`,
+  loggedInUserId: null,
+  previewRoleId: null,
+  view: `overview`,
+  zoneFilter: `ALL`,
+  teamFilter: `ALL`,
+  verticalFilter: `ALL`,
+  preset: `MONTHLY`,
+  fromDate: `2027-01-01`,
+  toDate: `2027-01-31`,
+  zones: JSON.parse(JSON.stringify(DEFAULT_ZONES)),
+  teams: JSON.parse(JSON.stringify(DEFAULT_TEAMS)),
+  users: JSON.parse(JSON.stringify(DEFAULT_USERS)),
+  verticals: JSON.parse(JSON.stringify(DEFAULT_VERTICALS)),
+  targets: JSON.parse(JSON.stringify(DEFAULT_TARGETS_2027)),
+  agents: buildAgentsList(),
+  entries: buildSeedEntries(),
+  auditLogs: [
+    { id: `LOG-001`, ts: `2027-01-02T09:15:00Z`, actor: `Agent Division (TOP_ADMIN)`, action: `TARGET_APPROVED`, detail: `Approved 2027 Annual Targets (1,650 Profiles / 625 WT)` },
+    { id: `LOG-002`, ts: `2027-01-05T17:42:00Z`, actor: `Deepa Rajput (N3.1)`, action: `ENTRY_LOCKED`, detail: `Finalised & locked ENT-0001 (AG-0002 · Canada · 14P / 6WT)` }
+  ],
+  offlineQueue: 0
+};
+
+let chartInstances = {};
+let selectedAgentIds = [];
+let selectedEntryIds = [];
+let agentSearchText = ``;
+let agentStatusFilter = `ALL`;
+let pendingLockPayload = null;
+let activeEditEntryId = null;
+let activeAgentModalId = null;
+let activeReassignAgentIds = [];
+let forgotPendingEmail = null;
+let forgotGeneratedOtp = null;
+let validatedBulkImportRows = [];
+let editingZoneId = null;
+let editingTeamId = null;
+let editingUserId = null;
+let editingVerticalId = null;
+let editingTargetId = null;
+
+async function saveState() {
+  setSyncStatus(`syncing`);
+  try {
+    if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+      await window.notebookAppApi.setAppState(appState);
+    }
+    appState.offlineQueue = 0;
+    setSyncStatus(`synced`);
+  } catch (err) {
+    appState.offlineQueue += 1;
+    setSyncStatus(`buffered`);
+  }
+}
+
+function setSyncStatus(mode) {
+  const badge = document.getElementById(`cloud-sync-badge`);
+  if (!badge) return;
+  if (mode === `syncing`) {
+    badge.className = `badge badge-warning`;
+    badge.textContent = `🟡 Syncing Buffer…`;
+  } else if (mode === `buffered`) {
+    badge.className = `badge badge-warning`;
+    badge.textContent = `🟠 Offline Buffer (` + appState.offlineQueue + `)`;
+  } else {
+    badge.className = `badge badge-positive`;
+    badge.textContent = `🟢 Synced to Cloud`;
+  }
+}
+
+async function initApp() {
+  try {
+    if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+      const saved = await window.notebookAppApi.getAppState();
+      if (saved && saved.users && saved.agents) {
+        appState = Object.assign(appState, saved);
+      }
+    }
+  } catch (err) {
+    console.warn(`State restore warning:`, err);
+  }
+  applyThemeTokens();
+  renderAuthOrShell();
+  if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+    window.notebookAppApi.notifyAppReady();
+  }
+}
+
+// =========================================================================
+// 3. AUTHENTICATION, SECURITY GATE & DATA ISOLATION
+// =========================================================================
+function getRealUser() {
+  return appState.users.find(function(u) { return u.id === appState.loggedInUserId; }) || null;
+}
+
+function getEffectiveUser() {
+  const real = getRealUser();
+  if (!real) return null;
+  if (isAdminOrLead(real) && appState.previewRoleId) {
+    const prev = appState.users.find(function(u) { return u.id === appState.previewRoleId; });
+    if (prev) return prev;
+  }
+  return real;
+}
+
+function isAdminOrLead(user) {
+  return user && (user.role === `TOP_ADMIN` || user.role === `TEAM_LEAD`);
+}
+
+function isTopAdmin(user) {
+  return user && user.role === `TOP_ADMIN`;
+}
+
+function togglePasswordVisibility(inputId, btn) {
+  const el = document.getElementById(inputId);
+  if (!el) return;
+  const isPw = el.type === `password`;
+  el.type = isPw ? `text` : `password`;
+  if (btn) {
+    btn.innerHTML = isPw ? `<i data-lucide="eye-off"></i>` : `<i data-lucide="eye"></i>`;
+    if (window.lucide) window.lucide.createIcons();
+  }
+}
+
+function attemptLogin() {
+  const emailEl = document.getElementById(`login-email`);
+  const pwEl = document.getElementById(`login-password`);
+  const errEl = document.getElementById(`login-error`);
+  const email = (emailEl ? emailEl.value : ``).trim().toLowerCase();
+  const pw = pwEl ? pwEl.value : ``;
+  const user = appState.users.find(function(u) { return u.email.toLowerCase() === email; });
+  if (!user || user.password !== pw) {
+    if (errEl) errEl.textContent = `Invalid credentials. Check your registered email or password.`;
+    return;
+  }
+  if (errEl) errEl.textContent = ``;
+  appState.loggedInUserId = user.id;
+  appState.previewRoleId = null;
+  appState.view = `overview`;
+  logAudit(`USER_LOGIN`, `Signed in: ` + user.email + ` (` + user.role + `)`);
+  saveState();
+  renderAuthOrShell();
+}
+
+function quickDemoLogin(email) {
+  const emailEl = document.getElementById(`login-email`);
+  const pwEl = document.getElementById(`login-password`);
+  const user = appState.users.find(function(u) { return u.email.toLowerCase() === email.toLowerCase(); });
+  if (!user) return;
+  if (emailEl) emailEl.value = user.email;
+  if (pwEl) pwEl.value = user.password;
+  attemptLogin();
+}
+
+function logoutUser() {
+  const real = getRealUser();
+  if (real) logAudit(`USER_LOGOUT`, `Signed out: ` + real.email);
+  appState.loggedInUserId = null;
+  appState.previewRoleId = null;
+  closeModal(`first-pw-modal`);
+  closeModal(`change-pw-modal`);
+  saveState();
+  renderAuthOrShell();
+}
+
+function renderAuthOrShell() {
+  const gate = document.getElementById(`login-gate`);
+  const shell = document.getElementById(`app-shell`);
+  const real = getRealUser();
+  if (!real) {
+    if (gate) gate.classList.remove(`is-hidden`);
+    if (shell) shell.classList.add(`is-hidden`);
+    if (window.lucide) window.lucide.createIcons();
+    return;
+  }
+  if (gate) gate.classList.add(`is-hidden`);
+  if (shell) shell.classList.remove(`is-hidden`);
+
+  if (real.mustChangePw || real.password === `123456`) {
+    openModal(`first-pw-modal`);
+  } else {
+    closeModal(`first-pw-modal`);
+  }
+
+  syncHeaderControls();
+  renderNavigation();
+  renderActiveView();
+  if (window.lucide) window.lucide.createIcons();
+}
+
+function submitMandatoryPasswordUpdate() {
+  const real = getRealUser();
+  const n1 = (document.getElementById(`first-pw-new`) || {}).value || ``;
+  const n2 = (document.getElementById(`first-pw-confirm`) || {}).value || ``;
+  const err = document.getElementById(`first-pw-error`);
+  if (n1.length < 6 || n1 === `123456`) {
+    if (err) err.textContent = `Password must be at least 6 characters and cannot remain 123456.`;
+    return;
+  }
+  if (n1 !== n2) {
+    if (err) err.textContent = `Passwords do not match.`;
+    return;
+  }
+  if (real) {
+    real.password = n1;
+    real.mustChangePw = false;
+    logAudit(`FIRST_LOGIN_PW_SET`, `Mandatory initial password update completed for ` + real.email);
+  }
+  closeModal(`first-pw-modal`);
+  saveState();
+  renderActiveView();
+}
+
+function openChangePasswordModal() {
+  const c = document.getElementById(`chg-pw-current`);
+  const n = document.getElementById(`chg-pw-new`);
+  const m = document.getElementById(`chg-pw-msg`);
+  if (c) c.value = ``;
+  if (n) n.value = ``;
+  if (m) m.textContent = ``;
+  openModal(`change-pw-modal`);
+}
+
+function submitSidebarPasswordChange() {
+  const real = getRealUser();
+  const cur = (document.getElementById(`chg-pw-current`) || {}).value || ``;
+  const nw = (document.getElementById(`chg-pw-new`) || {}).value || ``;
+  const msg = document.getElementById(`chg-pw-msg`);
+  if (!real || real.password !== cur) {
+    if (msg) { msg.style.color = `var(--error)`; msg.textContent = `Current password is incorrect.`; }
+    return;
+  }
+  if (nw.length < 6 || nw === `123456`) {
+    if (msg) { msg.style.color = `var(--error)`; msg.textContent = `New password must be at least 6 characters and not 123456.`; }
+    return;
+  }
+  real.password = nw;
+  real.mustChangePw = false;
+  logAudit(`PASSWORD_CHANGED`, `User ` + real.email + ` updated their account password.`);
+  if (msg) { msg.style.color = `var(--positive)`; msg.textContent = `Password updated successfully.`; }
+  saveState();
+}
+
+function openForgotPasswordModal() {
+  document.getElementById(`forgot-step-1`).classList.remove(`is-hidden`);
+  document.getElementById(`forgot-step-2`).classList.add(`is-hidden`);
+  document.getElementById(`forgot-email`).value = ``;
+  document.getElementById(`forgot-err-1`).textContent = ``;
+  document.getElementById(`forgot-err-2`).textContent = ``;
+  openModal(`forgot-pw-modal`);
+}
+
+function verifyForgotEmail() {
+  const email = (document.getElementById(`forgot-email`).value || ``).trim().toLowerCase();
+  const err = document.getElementById(`forgot-err-1`);
+  const user = appState.users.find(function(u) { return u.email.toLowerCase() === email; });
+  if (!user) {
+    err.textContent = `No registered account found for that email address.`;
+    return;
+  }
+  forgotPendingEmail = user.email;
+  forgotGeneratedOtp = String(Math.floor(100000 + Math.random() * 900000));
+  document.getElementById(`forgot-otp-display`).textContent = forgotGeneratedOtp;
+  document.getElementById(`forgot-step-1`).classList.add(`is-hidden`);
+  document.getElementById(`forgot-step-2`).classList.remove(`is-hidden`);
+  logAudit(`PASSWORD_RESET_OTP`, `Self-service OTP generated for ` + user.email);
+  saveState();
+}
+
+function completeForgotPasswordReset() {
+  const otp = (document.getElementById(`forgot-otp-input`).value || ``).trim();
+  const nw = (document.getElementById(`forgot-new-pw`).value || ``);
+  const err = document.getElementById(`forgot-err-2`);
+  if (otp !== forgotGeneratedOtp) {
+    err.textContent = `OTP code does not match the dispatched verification code.`;
+    return;
+  }
+  if (nw.length < 6 || nw === `123456`) {
+    err.textContent = `Choose a strong password (min 6 characters, not 123456).`;
+    return;
+  }
+  const user = appState.users.find(function(u) { return u.email === forgotPendingEmail; });
+  if (user) {
+    user.password = nw;
+    user.mustChangePw = false;
+    logAudit(`PASSWORD_RESET_DONE`, `Self-service password reset completed for ` + user.email);
+  }
+  closeModal(`forgot-pw-modal`);
+  saveState();
+  const loginErr = document.getElementById(`login-error`);
+  if (loginErr) {
+    loginErr.style.color = `var(--positive)`;
+    loginErr.textContent = `Password reset successful. Sign in with your new password.`;
+  }
+}
+
+// =========================================================================
+// 4. THEME ENGINE & CASCADING FILTERS
+// =========================================================================
+function applyThemeTokens() {
+  document.documentElement.setAttribute(`data-display-mode`, appState.displayMode || `light-glass`);
+  document.documentElement.setAttribute(`data-accent`, appState.accentPalette || `blue`);
+}
+
+function setDisplayMode(mode) {
+  appState.displayMode = mode;
+  applyThemeTokens();
+  saveState();
+  renderActiveView();
+}
+
+function setAccentPalette(accent) {
+  appState.accentPalette = accent;
+  applyThemeTokens();
+  saveState();
+  renderActiveView();
+}
+
+function switchPreviewRole(val) {
+  const real = getRealUser();
+  if (!isAdminOrLead(real)) return;
+  appState.previewRoleId = val === `SELF` ? null : val;
+  const eff = getEffectiveUser();
+  if (eff && eff.role === `RM`) {
+    const adminViews = [`governance`, `rm_performance`, `targets`, `dormant`, `audit`, `verticals`];
+    if (adminViews.indexOf(appState.view) !== -1) appState.view = `overview`;
+  }
+  syncHeaderControls();
+  renderNavigation();
+  renderActiveView();
+}
+
+function onZoneFilterChange(val) {
+  appState.zoneFilter = val;
+  appState.teamFilter = `ALL`;
+  const rmEl = document.getElementById(`filter-rm`);
+  if (rmEl) rmEl.value = `ALL`;
+  syncHeaderControls();
+  renderActiveView();
+}
+
+function onTeamFilterChange(val) {
+  appState.teamFilter = val;
+  const rmEl = document.getElementById(`filter-rm`);
+  if (rmEl) rmEl.value = `ALL`;
+  syncHeaderControls();
+  renderActiveView();
+}
+
+function onVerticalFilterChange(val) {
+  appState.verticalFilter = val;
+  renderActiveView();
+}
+
+function setPeriodPreset(preset) {
+  appState.preset = preset;
+  const ranges = {
+    MTD: [`2027-01-01`, `2027-01-15`],
+    QTD: [`2027-01-01`, `2027-01-31`],
+    YTD: [`2027-01-01`, `2027-03-31`],
+    DAILY: [`2027-01-14`, `2027-01-14`],
+    WEEKLY: [`2027-01-11`, `2027-01-17`],
+    MONTHLY: [`2027-01-01`, `2027-01-31`],
+    QUARTERLY: [`2027-01-01`, `2027-03-31`],
+    YEARLY: [`2027-01-01`, `2027-12-31`]
+  };
+  if (ranges[preset]) {
+    appState.fromDate = ranges[preset][0];
+    appState.toDate = ranges[preset][1];
+  }
+  syncHeaderControls();
+  renderActiveView();
+  saveState();
+}
+
+function onCustomDateChange() {
+  const f = document.getElementById(`filter-from`);
+  const t = document.getElementById(`filter-to`);
+  if (!f || !t) return;
+  appState.fromDate = f.value || `2027-01-01`;
+  appState.toDate = t.value || `2027-01-31`;
+  if (appState.toDate < appState.fromDate) {
+    appState.toDate = appState.fromDate;
+    t.value = appState.toDate;
+  }
+  appState.preset = `CUSTOM`;
+  syncHeaderControls();
+  renderActiveView();
+  saveState();
+}
+
+function syncHeaderControls() {
+  const real = getRealUser();
+  const eff = getEffectiveUser();
+  if (!real || !eff) return;
+
+  const isPrivilegedReal = isAdminOrLead(real);
+  const isPrivilegedEff = isAdminOrLead(eff);
+
+  // Strict Row-Level Isolation: hide Role Switcher when real user is RM
+  const roleWrap = document.getElementById(`role-switcher-wrap`);
+  const themeWrap = document.getElementById(`admin-theme-wrap`);
+  const accentWrap = document.getElementById(`admin-accent-wrap`);
+  const resetBtn = document.getElementById(`reset-demo-btn`);
+  const rmWrap = document.getElementById(`filter-rm-wrap`);
+  const zoneWrap = document.getElementById(`topbar-zone-wrap`);
+  const teamWrap = document.getElementById(`topbar-team-wrap`);
+
+  if (roleWrap) roleWrap.classList.toggle(`is-hidden`, !isPrivilegedReal);
+  if (themeWrap) themeWrap.classList.toggle(`is-hidden`, !isPrivilegedReal);
+  if (accentWrap) accentWrap.classList.toggle(`is-hidden`, !isPrivilegedReal);
+  if (resetBtn) resetBtn.classList.toggle(`is-hidden`, !isTopAdmin(real));
+  if (rmWrap) rmWrap.classList.toggle(`is-hidden`, !isPrivilegedEff);
+  if (zoneWrap) zoneWrap.classList.toggle(`is-hidden`, !isPrivilegedEff);
+  if (teamWrap) teamWrap.classList.toggle(`is-hidden`, !isPrivilegedEff);
+
+  // Populate Role Switcher
+  const rs = document.getElementById(`role-switcher`);
+  if (rs) {
+    const rms = appState.users.filter(function(u) { return u.role === `RM`; });
+    rs.innerHTML = `<option value="SELF">` + real.name + ` (` + real.role + `)</option>` +
+      rms.map(function(r) {
+        const sel = appState.previewRoleId === r.id ? ` selected` : ``;
+        return `<option value="` + r.id + `"` + sel + `>Isolate View: ` + r.subTeam + ` · ` + r.name + `</option>`;
+      }).join(``);
+  }
+
+  // Cascading Zones -> Teams -> RMs
+  const zEl = document.getElementById(`topbar-zone`);
+  if (zEl) {
+    zEl.innerHTML = `<option value="ALL">All Zones (Overall)</option>` +
+      appState.zones.map(function(z) {
+        return `<option value="` + z.id + `"` + (appState.zoneFilter === z.id ? ` selected` : ``) + `>` + z.name + `</option>`;
+      }).join(``);
+  }
+
+  const availTeams = appState.teams.filter(function(t) {
+    return appState.zoneFilter === `ALL` || t.zoneId === appState.zoneFilter;
+  });
+  const tEl = document.getElementById(`topbar-team`);
+  if (tEl) {
+    tEl.innerHTML = `<option value="ALL">All Teams (` + availTeams.length + `)</option>` +
+      availTeams.map(function(t) {
+        return `<option value="` + t.id + `"` + (appState.teamFilter === t.id ? ` selected` : ``) + `>` + t.code + ` — ` + t.name + `</option>`;
+      }).join(``);
+  }
+
+  const availRms = getScopedRms();
+  const rmEl = document.getElementById(`filter-rm`);
+  if (rmEl) {
+    const curRm = rmEl.value || `ALL`;
+    rmEl.innerHTML = `<option value="ALL">All Active RMs (` + availRms.length + `)</option>` +
+      availRms.map(function(r) {
+        return `<option value="` + r.id + `"` + (curRm === r.id ? ` selected` : ``) + `>` + r.subTeam + ` · ` + r.name + `</option>`;
+      }).join(``);
+  }
+
+  // Service Verticals dropdown
+  const vEl = document.getElementById(`topbar-vertical`);
+  if (vEl) {
+    const activeVerts = appState.verticals.filter(function(v) { return v.active; });
+    vEl.innerHTML = `<option value="ALL">All Active Verticals</option>` +
+      activeVerts.map(function(v) {
+        return `<option value="` + v.id + `"` + (appState.verticalFilter === v.id ? ` selected` : ``) + `>` + v.name + `</option>`;
+      }).join(``);
+  }
+
+  document.getElementById(`filter-from`).value = appState.fromDate;
+  document.getElementById(`filter-to`).value = appState.toDate;
+  document.getElementById(`display-mode-select`).value = appState.displayMode;
+  document.getElementById(`accent-palette-select`).value = appState.accentPalette;
+
+  document.querySelectorAll(`.preset-btn`).forEach(function(b) {
+    b.classList.toggle(`is-active`, b.dataset.preset === appState.preset);
+  });
+
+  // Sidebar identity
+  document.getElementById(`sidebar-user-name`).textContent = eff.name + (eff.id !== real.id ? ` (Preview)` : ``);
+  document.getElementById(`sidebar-user-email`).textContent = eff.email;
+  const isoBadge = document.getElementById(`sidebar-isolation-badge`);
+  if (isoBadge) {
+    isoBadge.innerHTML = isPrivilegedEff
+      ? `<span class="badge badge-info">` + (eff.role === `TOP_ADMIN` ? `Top Management Admin` : `Team Lead · ` + eff.subTeam) + `</span>`
+      : `<span class="badge badge-positive">Isolated · ` + eff.subTeam + ` Only</span>`;
+  }
+}
+
+function getScopedRms() {
+  const eff = getEffectiveUser();
+  if (eff && eff.role === `RM`) return [eff];
+  const validTeamIds = appState.teams.filter(function(t) {
+    if (appState.zoneFilter !== `ALL` && t.zoneId !== appState.zoneFilter) return false;
+    if (appState.teamFilter !== `ALL` && t.id !== appState.teamFilter) return false;
+    return true;
+  }).map(function(t) { return t.id; });
+  return appState.users.filter(function(u) {
+    return u.role === `RM` && validTeamIds.indexOf(u.teamId) !== -1;
+  });
+}
+
+// =========================================================================
+// 5. NAVIGATION & CALCULATION ENGINE
+// =========================================================================
+function getNavItems() {
+  const eff = getEffectiveUser();
+  if (!eff) return [];
+  const isPriv = isAdminOrLead(eff);
+  const myAgentCount = isPriv
+    ? appState.agents.length
+    : appState.agents.filter(function(a) { return a.rmId === eff.id; }).length;
+  const dormantCount = appState.agents.filter(function(a) { return a.rmId === `DORMANT`; }).length;
+
+  const items = [
+    { id: `overview`, label: isPriv ? `Executive Dashboard` : `My Dashboard`, icon: `layout-dashboard` },
+    { id: `daily_entry`, label: `Daily & Batch Entries`, icon: `file-plus-2`, count: appState.entries.length },
+    { id: `agents`, label: isPriv ? `Agent Directory` : `My Agent Directory`, icon: `users`, count: myAgentCount },
+    { id: `country`, label: `Country Performance`, icon: `globe` }
+  ];
+  if (isPriv) {
+    items.push({ id: `rm_performance`, label: `RM Performance`, icon: `bar-chart-3` });
+    items.push({ id: `targets`, label: `2027 Target Setup`, icon: `target`, count: appState.targets.length });
+    items.push({ id: `verticals`, label: `Service Verticals`, icon: `layers`, count: appState.verticals.length });
+    items.push({ id: `governance`, label: `Zones, Teams & Users`, icon: `network` });
+    items.push({ id: `dormant`, label: `Dormant Pool (N3.6)`, icon: `archive`, count: dormantCount });
+    items.push({ id: `audit`, label: `System Audit Log`, icon: `shield-check`, count: appState.auditLogs.length });
+  }
+  items.push({ id: `manual`, label: `User Manual & Guides`, icon: `book-open` });
+  return items;
+}
+
+function renderNavigation() {
+  const items = getNavItems();
+  const navEl = document.getElementById(`side-nav`);
+  const mobEl = document.getElementById(`mobile-view-select`);
+  if (navEl) {
+    navEl.innerHTML = items.map(function(i) {
+      const cls = appState.view === i.id ? ` is-active` : ``;
+      const cnt = typeof i.count === `number` ? `<span class="nav-count">` + i.count + `</span>` : ``;
+      return `<button type="button" class="nav-btn` + cls + `" onclick="setView('` + i.id + `')">` +
+        `<span class="nav-btn-left"><i data-lucide="` + i.icon + `"></i><span>` + i.label + `</span></span>` + cnt + `</button>`;
+    }).join(``);
+  }
+  if (mobEl) {
+    mobEl.innerHTML = items.map(function(i) {
+      return `<option value="` + i.id + `"` + (appState.view === i.id ? ` selected` : ``) + `>` + i.label + `</option>`;
+    }).join(``);
+  }
+  if (window.lucide) window.lucide.createIcons();
+}
+
+function setView(id) {
+  appState.view = id;
+  renderNavigation();
+  renderActiveView();
+  saveState();
+}
+
+function daysBetweenInclusive(f, t) {
+  const d1 = new Date(f + `T00:00:00Z`);
+  const d2 = new Date(t + `T00:00:00Z`);
+  if (isNaN(d1) || isNaN(d2) || d2 < d1) return 1;
+  return Math.round((d2 - d1) / 86400000) + 1;
+}
+
+function getFilterState() {
+  const from = (document.getElementById(`filter-from`) || {}).value || appState.fromDate;
+  const to = (document.getElementById(`filter-to`) || {}).value || appState.toDate;
+  const country = (document.getElementById(`filter-country`) || {}).value || `ALL`;
+  const eff = getEffectiveUser();
+  let rmFilter = (document.getElementById(`filter-rm`) || {}).value || `ALL`;
+  if (eff && eff.role === `RM`) rmFilter = eff.id;
+  const scopedRmIds = getScopedRms().map(function(r) { return r.id; });
+  return {
+    from: from, to: to, country: country, rmFilter: rmFilter,
+    verticalFilter: appState.verticalFilter,
+    scopedRmIds: rmFilter === `ALL` ? scopedRmIds : [rmFilter],
+    days: daysBetweenInclusive(from, to)
+  };
+}
+
+function queryFilteredEntries(filters) {
+  return appState.entries.filter(function(e) {
+    if (e.date < filters.from || e.date > filters.to) return false;
+    if (filters.country !== `ALL` && e.country !== filters.country) return false;
+    if (filters.verticalFilter !== `ALL` && e.verticalId !== filters.verticalFilter) return false;
+    if (filters.scopedRmIds.indexOf(e.rmId) === -1) return false;
+    return true;
+  });
+}
+
+function computePacedTargets(rmIds, countryFilter, days, verticalFilter) {
+  const ratio = days / 365;
+  let p = 0, wt = 0;
+  appState.targets.forEach(function(t) {
+    if (rmIds.indexOf(t.rmId) === -1) return;
+    if (countryFilter !== `ALL` && t.country !== countryFilter) return;
+    if (verticalFilter && verticalFilter !== `ALL` && t.verticalId !== verticalFilter) return;
+    p += (t.profiles || 0) * ratio;
+    wt += (t.wt || 0) * ratio;
+  });
+  return { pTarget: Math.round(p), wtTarget: Math.round(wt) };
+}
+
+function calcMetrics(actual, target) {
+  const ach = target > 0 ? (actual / target) * 100 : (actual > 0 ? 100 : 0);
+  const balance = actual - target;
+  const statusText = balance > 0 ? `+` + balance + ` Surplus` : (balance < 0 ? balance + ` Shortfall` : `On Target`);
+  return { actual: actual, target: target, ach: ach, balance: balance, statusText: statusText, cls: balance >= 0 ? `badge-positive` : `badge-negative` };
+}
+
+function getRmLabel(rmId) {
+  if (rmId === `DORMANT`) return `N3.6 · Dormant Pool`;
+  const u = appState.users.find(function(x) { return x.id === rmId; });
+  return u ? u.subTeam + ` · ` + u.name : rmId;
+}
+
+function getVerticalName(vId) {
+  const v = appState.verticals.find(function(x) { return x.id === vId; });
+  return v ? v.name : vId;
+}
+
+// =========================================================================
+// 6. VIEW ROUTER
+// =========================================================================
+function destroyCharts() {
+  Object.keys(chartInstances).forEach(function(k) {
+    if (chartInstances[k]) { chartInstances[k].destroy(); delete chartInstances[k]; }
+  });
+}
+
+function renderActiveView() {
+  destroyCharts();
+  const c = document.getElementById(`main-content`);
+  if (!c || !getEffectiveUser()) return;
+  switch (appState.view) {
+    case `overview`: c.innerHTML = renderOverviewView(); initOverviewCharts(); break;
+    case `daily_entry`: c.innerHTML = renderDailyEntriesView(); break;
+    case `agents`: c.innerHTML = renderAgentDirectoryView(); break;
+    case `country`: c.innerHTML = renderCountryPerformanceView(); initCountryChart(); break;
+    case `rm_performance`: c.innerHTML = renderRmPerformanceView(); initRmChart(); break;
+    case `targets`: c.innerHTML = renderTargetsView(); break;
+    case `verticals`: c.innerHTML = renderVerticalsView(); break;
+    case `governance`: c.innerHTML = renderGovernanceView(); break;
+    case `dormant`: c.innerHTML = renderDormantPoolView(); break;
+    case `audit`: c.innerHTML = renderAuditLogsView(); break;
+    case `manual`: c.innerHTML = renderUserManualView(); break;
+    default: c.innerHTML = renderOverviewView(); initOverviewCharts();
+  }
+  if (window.lucide) window.lucide.createIcons();
+}
+
+// =========================================================================
+// 7. OVERVIEW DASHBOARD
+// =========================================================================
+function renderOverviewView() {
+  const filters = getFilterState();
+  const entries = queryFilteredEntries(filters);
+  const eff = getEffectiveUser();
+  if (!eff) return ``;
+  const isPriv = isAdminOrLead(eff);
+
+  const totals = entries.reduce(function(a, e) {
+    a.p += e.profiles; a.wt += e.wt; a.rev += (e.revenue || 0); return a;
+  }, { p: 0, wt: 0, rev: 0 });
+
+  const tgts = computePacedTargets(filters.scopedRmIds, filters.country, filters.days, filters.verticalFilter);
+  const pm = calcMetrics(totals.p, tgts.pTarget);
+  const wm = calcMetrics(totals.wt, tgts.wtTarget);
+  const convPct = totals.p > 0 ? (totals.wt / totals.p) * 100 : 0;
+
+  const scopedAgents = appState.agents.filter(function(a) {
+    return filters.scopedRmIds.indexOf(a.rmId) !== -1;
+  });
+  const activeAgentsCount = scopedAgents.filter(function(a) { return a.status === `Active`; }).length;
+  const lockedCount = entries.filter(function(e) { return e.locked; }).length;
+
+  return `
+    <div class="section-head">
+      <div>
+        <div class="label">` + filters.from + ` → ` + filters.to + ` · Calendar Pacing: ` + filters.days + ` / 365 Days</div>
+        <h2 class="headline">` + (isPriv ? `B2B Operations Performance Overview` : eff.subTeam + ` · ` + eff.name + ` Portfolio`) + `</h2>
+      </div>
+      <div style="display:flex; gap:var(--space-xs); flex-wrap:wrap;">
+        <span class="badge badge-info">WT Benchmark: 37.9%</span>
+        <span class="badge badge-neutral">` + lockedCount + ` / ` + entries.length + ` Entries Locked</span>
+      </div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-tile is-primary">
+        <div class="label">Profiles Received (Actual / Paced Target)</div>
+        <div class="kpi-value">` + pm.actual + ` <span class="helper" style="font-size:1rem;">/ ` + pm.target + `</span></div>
+        <div class="bar-track"><div class="bar-fill ` + (pm.balance >= 0 ? `is-positive` : ``) + `" style="width:` + Math.min(100, pm.ach).toFixed(0) + `%"></div></div>
+        <div class="kpi-meta"><span>Ach: <strong>` + pm.ach.toFixed(1) + `%</strong></span><span class="badge ` + pm.cls + `">` + pm.statusText + `</span></div>
+      </div>
+
+      <div class="kpi-tile is-primary">
+        <div class="label">Wire Transfers — First Payment (WT)</div>
+        <div class="kpi-value">` + wm.actual + ` <span class="helper" style="font-size:1rem;">/ ` + wm.target + `</span></div>
+        <div class="bar-track"><div class="bar-fill ` + (wm.balance >= 0 ? `is-positive` : ``) + `" style="width:` + Math.min(100, wm.ach).toFixed(0) + `%"></div></div>
+        <div class="kpi-meta"><span>Ach: <strong>` + wm.ach.toFixed(1) + `%</strong></span><span class="badge ` + wm.cls + `">` + wm.statusText + `</span></div>
+      </div>
+
+      <div class="kpi-tile">
+        <div class="label">Profile-to-WT Conversion Ratio</div>
+        <div class="kpi-value">` + convPct.toFixed(1) + `%</div>
+        <div class="kpi-meta"><span>2027 Benchmark: 37.9%</span><span class="badge ` + (convPct >= 37.9 ? `badge-positive` : `badge-warning`) + `">` + (convPct >= 37.9 ? `Above Benchmark` : `Below 37.9%`) + `</span></div>
+      </div>
+
+      <div class="kpi-tile">
+        <div class="label">Active Partner Coverage</div>
+        <div class="kpi-value">` + activeAgentsCount + ` <span class="helper" style="font-size:1rem;">/ ` + scopedAgents.length + `</span></div>
+        <div class="kpi-meta"><span>VAS / Custom Revenue: ₹` + totals.rev.toLocaleString(`en-IN`) + `</span></div>
+      </div>
+    </div>
+
+    <div class="grid-asymmetric">
+      <div class="panel">
+        <h3 class="subhead">Destination Performance (Actual vs Paced Target)</h3>
+        <div class="label" style="margin-bottom:var(--space-sm);">Canada · UK · Germany · UAE · Europe (Consolidated)</div>
+        <div class="chart-box"><canvas id="chart-overview-country"></canvas></div>
+      </div>
+      <div class="panel">
+        <h3 class="subhead">` + (isPriv ? `RM Portfolio Contribution` : `Daily Activity Trend`) + `</h3>
+        <div class="label" style="margin-bottom:var(--space-sm);">` + (isPriv ? `Scoped Active RMs` : `Logged Business Over Selected Dates`) + `</div>
+        <div class="chart-box"><canvas id="chart-overview-secondary"></canvas></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3 class="subhead" style="margin-bottom:var(--space-sm);">` + (isPriv ? `RM-Wise Actual vs Paced Target` : `My Destination Breakdown`) + `</h3>
+      ` + (isPriv ? buildRmTableHtml(filters) : buildCountryTableHtml(filters)) + `
+    </div>
+  `;
+}
+
+function initOverviewCharts() {
+  const filters = getFilterState();
+  const entries = queryFilteredEntries(filters);
+  const eff = getEffectiveUser();
+  const isPriv = isAdminOrLead(eff);
+  const textCol = getComputedStyle(document.documentElement).getPropertyValue(`--on-surface-variant`).trim();
+  const gridCol = getComputedStyle(document.documentElement).getPropertyValue(`--outline-variant`).trim();
+  const c1 = getComputedStyle(document.documentElement).getPropertyValue(`--data-1`).trim();
+  const c2 = getComputedStyle(document.documentElement).getPropertyValue(`--data-2`).trim();
+  const cCtx = getComputedStyle(document.documentElement).getPropertyValue(`--data-context`).trim();
+
+  const ctx1 = document.getElementById(`chart-overview-country`);
+  if (ctx1 && window.Chart) {
+    chartInstances.ov1 = new Chart(ctx1.getContext(`2d`), {
+      type: `bar`,
+      data: {
+        labels: COUNTRIES,
+        datasets: [
+          { label: `Profiles Actual`, data: COUNTRIES.map(function(c){ return entries.filter(function(e){ return e.country===c; }).reduce(function(s,e){ return s+e.profiles; },0); }), backgroundColor: c1 },
+          { label: `Profiles Target`, data: COUNTRIES.map(function(c){ return computePacedTargets(filters.scopedRmIds, c, filters.days, filters.verticalFilter).pTarget; }), backgroundColor: cCtx },
+          { label: `WT Actual`, data: COUNTRIES.map(function(c){ return entries.filter(function(e){ return e.country===c; }).reduce(function(s,e){ return s+e.wt; },0); }), backgroundColor: c2 }
+        ]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: textCol } } }, scales: { x: { ticks: { color: textCol }, grid: { display: false } }, y: { beginAtZero: true, ticks: { color: textCol }, grid: { color: gridCol } } } }
+    });
+  }
+
+  const ctx2 = document.getElementById(`chart-overview-secondary`);
+  if (ctx2 && window.Chart) {
+    if (isPriv) {
+      const rms = getScopedRms();
+      chartInstances.ov2 = new Chart(ctx2.getContext(`2d`), {
+        type: `bar`,
+        data: {
+          labels: rms.map(function(r){ return r.subTeam + ` ` + r.name.split(` `)[0]; }),
+          datasets: [
+            { label: `Profiles`, data: rms.map(function(r){ return entries.filter(function(e){ return e.rmId===r.id; }).reduce(function(s,e){ return s+e.profiles; },0); }), backgroundColor: c1 },
+            { label: `WT`, data: rms.map(function(r){ return entries.filter(function(e){ return e.rmId===r.id; }).reduce(function(s,e){ return s+e.wt; },0); }), backgroundColor: c2 }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: textCol } } }, scales: { x: { ticks: { color: textCol }, grid: { display: false } }, y: { beginAtZero: true, ticks: { color: textCol }, grid: { color: gridCol } } } }
+      });
+    } else {
+      const map = {};
+      entries.forEach(function(e){ if(!map[e.date]) map[e.date]={p:0,wt:0}; map[e.date].p+=e.profiles; map[e.date].wt+=e.wt; });
+      const ds = Object.keys(map).sort();
+      chartInstances.ov2 = new Chart(ctx2.getContext(`2d`), {
+        type: `line`,
+        data: {
+          labels: ds.length ? ds : [`No Data`],
+          datasets: [
+            { label: `Profiles`, data: ds.length ? ds.map(function(d){ return map[d].p; }) : [0], borderColor: c1, tension: 0.25 },
+            { label: `WT`, data: ds.length ? ds.map(function(d){ return map[d].wt; }) : [0], borderColor: c2, tension: 0.25 }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: textCol } } }, scales: { x: { ticks: { color: textCol }, grid: { display: false } }, y: { beginAtZero: true, ticks: { color: textCol }, grid: { color: gridCol } } } }
+      });
+    }
+  }
+}
+
+// =========================================================================
+// 8. DAILY PERFORMANCE ENTRIES & LOCK WORKFLOW (SINGLE + BATCH + BULK LOCK)
+// =========================================================================
+function renderDailyEntriesView() {
+  const eff = getEffectiveUser();
+  if (!eff) return ``;
+  const isPriv = isAdminOrLead(eff);
+  const filters = getFilterState();
+  const entries = queryFilteredEntries(filters).slice().sort(function(a,b){ return b.date.localeCompare(a.date); });
+  const activeVerts = appState.verticals.filter(function(v){ return v.active; });
+  const activeAgents = appState.agents.filter(function(a){
+    return a.status === `Active` && (isPriv ? a.rmId !== `DORMANT` : a.rmId === eff.id);
+  });
+
+  const formsHtml = `
+    <div class="grid-2">
+      <div class="panel">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:var(--space-sm);">
+          <h3 class="subhead">Single Entry Mode</h3>
+          <span class="badge badge-info">` + activeAgents.length + ` Active Agents</span>
+        </div>
+        <div class="grid-2" style="gap:var(--space-sm);">
+          <div class="field">
+            <label for="single-date">Entry Date</label>
+            <input type="date" id="single-date" class="input" value="2027-01-15" min="2027-01-01" max="2027-12-31">
+          </div>
+          <div class="field">
+            <label for="single-vertical">Service Vertical</label>
+            <select id="single-vertical" class="select">
+              ` + activeVerts.map(function(v){ return `<option value="` + v.id + `">` + v.name + `</option>`; }).join(``) + `
+            </select>
+          </div>
+        </div>
+        <div class="grid-2" style="gap:var(--space-sm); margin-top:var(--space-sm);">
+          <div class="field">
+            <label for="single-agent">Assigned Active Agent</label>
+            <select id="single-agent" class="select">
+              ` + activeAgents.map(function(a){ return `<option value="` + a.id + `">` + a.id + ` — ` + a.name + `</option>`; }).join(``) + `
+            </select>
+          </div>
+          <div class="field">
+            <label for="single-country">Country Destination</label>
+            <select id="single-country" class="select" onchange="toggleSubCountry()">
+              ` + COUNTRIES.map(function(c){ return `<option value="` + c + `">` + c + `</option>`; }).join(``) + `
+            </select>
+          </div>
+        </div>
+        <div class="field is-hidden" id="sub-country-wrap" style="margin-top:var(--space-sm);">
+          <label for="single-subcountry">European Destination</label>
+          <select id="single-subcountry" class="select">` + EUROPE_SUBS.map(function(s){ return `<option value="` + s + `">` + s + `</option>`; }).join(``) + `</select>
+        </div>
+        <div class="grid-3" style="gap:var(--space-sm); margin-top:var(--space-sm);">
+          <div class="field"><label for="single-p">Profiles / Units</label><input type="number" id="single-p" class="input" min="0" value="1"></div>
+          <div class="field"><label for="single-wt">WT (First Pmt)</label><input type="number" id="single-wt" class="input" min="0" value="0"></div>
+          <div class="field"><label for="single-rev">Revenue (₹ Opt.)</label><input type="number" id="single-rev" class="input" min="0" value="0"></div>
+        </div>
+        <div class="field" style="margin-top:var(--space-sm);">
+          <label for="single-remarks">Remarks</label>
+          <input type="text" id="single-remarks" class="input" placeholder="University batch or reference">
+        </div>
+        <div id="single-entry-msg" class="helper" style="margin-top:var(--space-xs); min-height:18px;"></div>
+        <div style="display:flex; gap:var(--space-sm); margin-top:var(--space-sm); flex-wrap:wrap;">
+          <button type="button" class="btn btn-secondary" onclick="submitSingleEntry(false)">Save Draft</button>
+          <button type="button" class="btn btn-primary" onclick="submitSingleEntry(true)"><i data-lucide="lock"></i><span>Final Submit &amp; Lock</span></button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:var(--space-sm);">
+          <div>
+            <h3 class="subhead">Batch / Multiple Entries Mode</h3>
+            <div class="helper">Log multiple agents, verticals &amp; countries at once</div>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="addBatchRow()">+ Add Row</button>
+        </div>
+        <div class="field" style="margin-bottom:var(--space-sm);">
+          <label for="batch-date">Batch Entry Date</label>
+          <input type="date" id="batch-date" class="input" value="2027-01-15" min="2027-01-01" max="2027-12-31">
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Agent</th><th>Vertical</th><th>Country</th><th class="num">Prof</th><th class="num">WT</th></tr></thead>
+            <tbody id="batch-tbody">` + buildBatchRowsHtml(activeAgents, activeVerts, 3) + `</tbody>
+          </table>
+        </div>
+        <div id="batch-msg" class="helper" style="margin-top:var(--space-xs); min-height:18px;"></div>
+        <div style="margin-top:var(--space-sm); display:flex; justify-content:flex-end;">
+          <button type="button" class="btn btn-primary" onclick="requestBatchSubmitLock()"><i data-lucide="lock"></i><span>1-Click Bulk Submit &amp; Lock</span></button>
+        </div>
+      </div>
+    </div>
+  `;
+
+  const bulkBar = isPriv ? `
+    <div style="display:flex; gap:var(--space-xs); flex-wrap:wrap; align-items:center;">
+      <span class="badge badge-neutral" id="entry-sel-count">` + selectedEntryIds.length + ` Selected</span>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="bulkEntryAction('LOCK')">Bulk Lock</button>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="bulkEntryAction('UNLOCK')">Bulk Unlock</button>
+      <button type="button" class="btn btn-danger btn-sm" onclick="bulkEntryAction('DELETE')">Bulk Delete</button>
+    </div>
+  ` : ``;
+
+  return `
+    <div class="section-head">
+      <div>
+        <div class="label">Operational Logging &amp; Lock Governance</div>
+        <h2 class="headline">Daily Performance Entries</h2>
+      </div>
+      <span class="label">WT Rule: First Payment Only</span>
+    </div>
+    ` + formsHtml + `
+    <div class="panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:var(--space-sm); margin-bottom:var(--space-sm);">
+        <h3 class="subhead">Recorded Entries (` + entries.length + `)</h3>
+        ` + bulkBar + `
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              ` + (isPriv ? `<th><input type="checkbox" aria-label="Select all entries" onchange="toggleSelectAllEntries(this.checked)"></th>` : ``) + `
+              <th>Date</th><th>RM / Team</th><th>Agent</th><th>Vertical</th><th>Country</th><th class="num">Profiles</th><th class="num">WT</th><th class="num">Revenue</th><th>Status</th><th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            ` + (entries.length ? entries.map(function(e){
+              const ag = appState.agents.find(function(a){ return a.id===e.agentId; });
+              const chk = selectedEntryIds.indexOf(e.id) !== -1 ? ` checked` : ``;
+              const stBadge = e.locked ? `<span class="badge badge-warning">🔒 Locked</span>` : `<span class="badge badge-info">Draft</span>`;
+              let act = ``;
+              if (isPriv) {
+                act = `<div style="display:flex;gap:4px;"><button type="button" class="btn btn-secondary btn-sm" onclick="openAdminEditModal('` + e.id + `')">Override</button><button type="button" class="btn btn-danger btn-sm" onclick="deleteSingleEntry('` + e.id + `', this)">Del</button></div>`;
+              } else if (e.locked) {
+                act = `<span class="helper">Locked</span>`;
+              } else {
+                act = `<button type="button" class="btn btn-primary btn-sm" onclick="lockDraftEntry('` + e.id + `')">Submit &amp; Lock</button>`;
+              }
+              return `<tr>
+                ` + (isPriv ? `<td><input type="checkbox" ` + chk + ` onchange="toggleEntrySelection('` + e.id + `', this.checked)"></td>` : ``) + `
+                <td style="font-family:var(--font-label);">` + e.date + `</td>
+                <td>` + getRmLabel(e.rmId) + `</td>
+                <td><strong>` + (ag ? ag.name : e.agentId) + `</strong><div class="helper">` + e.agentId + `</div></td>
+                <td>` + getVerticalName(e.verticalId) + `</td>
+                <td>` + e.country + (e.subCountry ? ` (` + e.subCountry + `)` : ``) + `</td>
+                <td class="num">` + e.profiles + `</td>
+                <td class="num">` + e.wt + `</td>
+                <td class="num">₹` + (e.revenue || 0).toLocaleString(`en-IN`) + `</td>
+                <td>` + stBadge + `</td>
+                <td>` + act + `</td>
+              </tr>`;
+            }).join(``) : `<tr><td colspan="11" class="helper">No entries found for the selected filter period.</td></tr>`) + `
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function buildBatchRowsHtml(agents, verts, count) {
+  let h = ``;
+  for (let i = 0; i < count; i++) {
+    const defAg = agents[i % Math.max(1, agents.length)];
+    h += `<tr class="batch-row">
+      <td><select class="select batch-agent" style="width:100%;">` + agents.map(function(a){ return `<option value="` + a.id + `"` + (defAg && defAg.id===a.id ? ` selected` : ``) + `>` + a.id + ` · ` + a.name.slice(0,22) + `</option>`; }).join(``) + `</select></td>
+      <td><select class="select batch-vert">` + verts.map(function(v){ return `<option value="` + v.id + `">` + v.name.slice(0,18) + `</option>`; }).join(``) + `</select></td>
+      <td><select class="select batch-country">` + COUNTRIES.map(function(c){ return `<option value="` + c + `">` + c + `</option>`; }).join(``) + `</select></td>
+      <td class="num"><input type="number" class="input batch-p" min="0" value="0" style="width:62px;text-align:right;"></td>
+      <td class="num"><input type="number" class="input batch-wt" min="0" value="0" style="width:56px;text-align:right;"></td>
+    </tr>`;
+  }
+  return h;
+}
+
+function addBatchRow() {
+  const eff = getEffectiveUser();
+  if (!eff) return;
+  const isPriv = isAdminOrLead(eff);
+  const agents = appState.agents.filter(function(a){ return a.status===`Active` && (isPriv ? a.rmId!==`DORMANT` : a.rmId===eff.id); });
+  const verts = appState.verticals.filter(function(v){ return v.active; });
+  const tb = document.getElementById(`batch-tbody`);
+  if (tb) tb.insertAdjacentHTML(`beforeend`, buildBatchRowsHtml(agents, verts, 1));
+}
+
+function toggleSubCountry() {
+  const c = document.getElementById(`single-country`);
+  const w = document.getElementById(`sub-country-wrap`);
+  if (c && w) w.classList.toggle(`is-hidden`, c.value !== `Europe`);
+}
+
+function submitSingleEntry(wantLock) {
+  const eff = getEffectiveUser();
+  if (!eff) return;
+  const date = (document.getElementById(`single-date`) || {}).value;
+  const vert = (document.getElementById(`single-vertical`) || {}).value;
+  const agId = (document.getElementById(`single-agent`) || {}).value;
+  const country = (document.getElementById(`single-country`) || {}).value;
+  const subC = country === `Europe` ? (document.getElementById(`single-subcountry`) || {}).value : ``;
+  const p = parseInt((document.getElementById(`single-p`) || {}).value, 10);
+  const wt = parseInt((document.getElementById(`single-wt`) || {}).value, 10);
+  const rev = parseInt((document.getElementById(`single-rev`) || {}).value || `0`, 10);
+  const rem = ((document.getElementById(`single-remarks`) || {}).value || ``).trim();
+  const msg = document.getElementById(`single-entry-msg`);
+
+  if (!date || !agId || isNaN(p) || isNaN(wt) || p < 0 || wt < 0 || rev < 0) {
+    if (msg) { msg.style.color = `var(--error)`; msg.textContent = `Enter valid non-negative values and select an active agent.`; }
+    return;
+  }
+  const ag = appState.agents.find(function(a){ return a.id === agId; });
+  const ownerRm = eff.role === `RM` ? eff.id : (ag && ag.rmId !== `DORMANT` ? ag.rmId : `RM_DEEPA`);
+
+  const item = { date: date, rmId: ownerRm, agentId: agId, country: country, subCountry: subC, verticalId: vert, profiles: p, wt: wt, revenue: rev, remarks: rem };
+  if (wantLock) {
+    pendingLockPayload = { items: [item] };
+    openLockModal([item]);
+  } else {
+    upsertEntries([item], false);
+    if (msg) { msg.style.color = `var(--positive)`; msg.textContent = `Draft saved. Lock once verified.`; }
+    renderNavigation();
+    renderActiveView();
+  }
+}
+
+function requestBatchSubmitLock() {
+  const eff = getEffectiveUser();
+  if (!eff) return;
+  const date = (document.getElementById(`batch-date`) || {}).value;
+  const msg = document.getElementById(`batch-msg`);
+  const rows = Array.from(document.querySelectorAll(`.batch-row`));
+  const items = [];
+  let bad = false;
+  rows.forEach(function(r) {
+    const agId = r.querySelector(`.batch-agent`).value;
+    const vert = r.querySelector(`.batch-vert`).value;
+    const c = r.querySelector(`.batch-country`).value;
+    const p = parseInt(r.querySelector(`.batch-p`).value, 10);
+    const wt = parseInt(r.querySelector(`.batch-wt`).value, 10);
+    if (isNaN(p) || isNaN(wt) || p < 0 || wt < 0) bad = true;
+    if (p > 0 || wt > 0) {
+      const ag = appState.agents.find(function(a){ return a.id === agId; });
+      const ownerRm = eff.role === `RM` ? eff.id : (ag && ag.rmId !== `DORMANT` ? ag.rmId : `RM_DEEPA`);
+      items.push({ date: date, rmId: ownerRm, agentId: agId, country: c, subCountry: ``, verticalId: vert, profiles: p, wt: wt, revenue: 0, remarks: `Batch Entry` });
+    }
+  });
+  if (bad || !date || items.length === 0) {
+    if (msg) { msg.style.color = `var(--error)`; msg.textContent = `Enter at least one row with non-negative Profiles or WT.`; }
+    return;
+  }
+  pendingLockPayload = { items: items };
+  openLockModal(items);
+}
+
+function lockDraftEntry(entryId) {
+  const e = appState.entries.find(function(x){ return x.id === entryId; });
+  if (!e) return;
+  pendingLockPayload = { lockExistingId: entryId, items: [e] };
+  openLockModal([e]);
+}
+
+function openLockModal(items) {
+  const totP = items.reduce(function(s,i){ return s + i.profiles; }, 0);
+  const totWT = items.reduce(function(s,i){ return s + i.wt; }, 0);
+  document.getElementById(`lock-modal-summary`).innerHTML = `<strong>Entries:</strong> ` + items.length + ` · <strong>Date:</strong> ` + items[0].date + `<br><strong>Total Profiles:</strong> ` + totP + ` · <strong>Total WT:</strong> ` + totWT;
+  openModal(`lock-confirm-modal`);
+}
+
+function confirmFinalSubmit() {
+  if (!pendingLockPayload) return;
+  if (pendingLockPayload.lockExistingId) {
+    const e = appState.entries.find(function(x){ return x.id === pendingLockPayload.lockExistingId; });
+    if (e) {
+      e.locked = true; e.status = `Submitted & Locked`;
+      logAudit(`ENTRY_LOCKED`, `Locked entry ` + e.id + ` (` + e.agentId + ` · ` + e.profiles + `P / ` + e.wt + `WT)`);
+    }
+  } else {
+    upsertEntries(pendingLockPayload.items, true);
+  }
+  pendingLockPayload = null;
+  closeModal(`lock-confirm-modal`);
+  saveState();
+  renderNavigation();
+  renderActiveView();
+}
+
+function upsertEntries(items, lockFlag) {
+  items.forEach(function(item) {
+    const newId = `ENT-` + String(appState.entries.length + 1).padStart(4, `0`);
+    appState.entries.push({
+      id: newId, date: item.date, rmId: item.rmId, agentId: item.agentId,
+      country: item.country, subCountry: item.subCountry || ``, verticalId: item.verticalId || `VERT_CORE`,
+      profiles: item.profiles, wt: item.wt, revenue: item.revenue || 0, remarks: item.remarks || ``,
+      locked: lockFlag, status: lockFlag ? `Submitted & Locked` : `Draft`, updatedAt: new Date().toISOString()
+    });
+    if (lockFlag) logAudit(`ENTRY_LOCKED`, `Submitted & locked ` + newId + ` (` + item.agentId + ` · ` + item.profiles + `P / ` + item.wt + `WT)`);
+  });
+  saveState();
+}
+
+function toggleEntrySelection(id, checked) {
+  if (checked && selectedEntryIds.indexOf(id) === -1) selectedEntryIds.push(id);
+  if (!checked) selectedEntryIds = selectedEntryIds.filter(function(x){ return x !== id; });
+  const lbl = document.getElementById(`entry-sel-count`);
+  if (lbl) lbl.textContent = selectedEntryIds.length + ` Selected`;
+}
+
+function toggleSelectAllEntries(checked) {
+  const entries = queryFilteredEntries(getFilterState());
+  selectedEntryIds = checked ? entries.map(function(e){ return e.id; }) : [];
+  renderActiveView();
+}
+
+function bulkEntryAction(action) {
+  if (!selectedEntryIds.length) return;
+  if (action === `DELETE`) {
+    appState.entries = appState.entries.filter(function(e){ return selectedEntryIds.indexOf(e.id) === -1; });
+    logAudit(`BULK_ENTRY_DELETE`, `Deleted ` + selectedEntryIds.length + ` entries via bulk checkbox selection.`);
+  } else if (action === `LOCK`) {
+    appState.entries.forEach(function(e){ if (selectedEntryIds.indexOf(e.id)!==-1){ e.locked=true; e.status=`Submitted & Locked`; } });
+    logAudit(`BULK_ENTRY_LOCK`, `Bulk locked ` + selectedEntryIds.length + ` entries.`);
+  } else if (action === `UNLOCK`) {
+    appState.entries.forEach(function(e){ if (selectedEntryIds.indexOf(e.id)!==-1){ e.locked=false; e.status=`Draft`; } });
+    logAudit(`BULK_ENTRY_UNLOCK`, `Bulk unlocked ` + selectedEntryIds.length + ` entries for editing.`);
+  }
+  selectedEntryIds = [];
+  saveState();
+  renderNavigation();
+  renderActiveView();
+}
+
+function deleteSingleEntry(id, btn) {
+  if (btn && btn.dataset.armed !== `true`) {
+    btn.dataset.armed = `true`; btn.textContent = `Confirm?`; return;
+  }
+  appState.entries = appState.entries.filter(function(e){ return e.id !== id; });
+  logAudit(`ENTRY_DELETED`, `Deleted daily entry ` + id);
+  saveState();
+  renderNavigation();
+  renderActiveView();
+}
+
+function openAdminEditModal(entryId) {
+  const e = appState.entries.find(function(x){ return x.id === entryId; });
+  if (!e) return;
+  activeEditEntryId = entryId;
+  document.getElementById(`admin-edit-meta`).innerHTML = `<strong>` + e.id + `</strong> · ` + getRmLabel(e.rmId) + ` · ` + e.agentId + ` · ` + e.country + ` (` + e.date + `)`;
+  document.getElementById(`admin-edit-profiles`).value = e.profiles;
+  document.getElementById(`admin-edit-wt`).value = e.wt;
+  document.getElementById(`admin-edit-reason`).value = ``;
+  document.getElementById(`admin-edit-error`).textContent = ``;
+  openModal(`admin-edit-modal`);
+}
+
+function adminUnlockOnly() {
+  const reason = (document.getElementById(`admin-edit-reason`).value || ``).trim();
+  if (!reason) { document.getElementById(`admin-edit-error`).textContent = `Audit reason is compulsory before unlocking.`; return; }
+  const e = appState.entries.find(function(x){ return x.id === activeEditEntryId; });
+  if (e) { e.locked = false; e.status = `Draft`; logAudit(`ADMIN_UNLOCK`, `Unlocked ` + e.id + `. Reason: ` + reason); }
+  closeModal(`admin-edit-modal`);
+  saveState();
+  renderActiveView();
+}
+
+function adminSaveEdit() {
+  const p = parseInt(document.getElementById(`admin-edit-profiles`).value, 10);
+  const wt = parseInt(document.getElementById(`admin-edit-wt`).value, 10);
+  const reason = (document.getElementById(`admin-edit-reason`).value || ``).trim();
+  if (isNaN(p) || isNaN(wt) || p < 0 || wt < 0 || !reason) {
+    document.getElementById(`admin-edit-error`).textContent = `Valid numbers and compulsory audit reason required.`; return;
+  }
+  const e = appState.entries.find(function(x){ return x.id === activeEditEntryId; });
+  if (e) {
+    const prev = e.profiles + `P / ` + e.wt + `WT`;
+    e.profiles = p; e.wt = wt;
+    logAudit(`ADMIN_OVERRIDE`, `Modified ` + e.id + ` [` + prev + ` → ` + p + `P / ` + wt + `WT]. Reason: ` + reason);
+  }
+  closeModal(`admin-edit-modal`);
+  saveState();
+  renderActiveView();
+}
+
+function handleResetDemoClick(btn) {
+  if (!isTopAdmin(getRealUser())) return;
+  if (btn.dataset.armed !== `true`) {
+    btn.dataset.armed = `true`;
+    btn.innerHTML = `<i data-lucide="alert-triangle"></i><span>Confirm Clear to 0?</span>`;
+    if (window.lucide) window.lucide.createIcons();
+    return;
+  }
+  btn.dataset.armed = `false`;
+  btn.innerHTML = `<i data-lucide="rotate-ccw"></i><span>Reset Demo Data</span>`;
+  appState.entries = [];
+  logAudit(`DEMO_DATA_RESET`, `Top Management Admin cleared all sample entries to 0 for live production start.`);
+  saveState();
+  renderNavigation();
+  renderActiveView();
+}
+
+// =========================================================================
+// 9. AGENT DIRECTORY (319 AGENTS, MULTI-SELECT, CRUD & CSV BULK IMPORT)
+// =========================================================================
+function renderAgentDirectoryView() {
+  const eff = getEffectiveUser();
+  if (!eff) return ``;
+  const isPriv = isAdminOrLead(eff);
+  const filters = getFilterState();
+
+  const scoped = appState.agents.filter(function(a) {
+    if (!isPriv && a.rmId !== eff.id) return false;
+    if (isPriv && filters.rmFilter !== `ALL` && a.rmId !== filters.rmFilter) return false;
+    if (agentStatusFilter !== `ALL` && a.status !== agentStatusFilter) return false;
+    if (agentSearchText) {
+      const q = agentSearchText.toLowerCase();
+      if (a.name.toLowerCase().indexOf(q) === -1 && a.id.toLowerCase().indexOf(q) === -1) return false;
+    }
+    return true;
+  });
+
+  const adminBar = isPriv ? `
+    <div style="display:flex; gap:var(--space-xs); flex-wrap:wrap;">
+      <button type="button" class="btn btn-primary btn-sm" onclick="openAgentModal(null)"><i data-lucide="plus"></i><span>Add Agent</span></button>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="openBulkUploadModal()"><i data-lucide="upload"></i><span>Bulk CSV Upload</span></button>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="openBulkReassignModal('REASSIGN')">Reassign Selected (` + selectedAgentIds.length + `)</button>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="openBulkReassignModal('DORMANT')">Move to N3.6 Dormant</button>
+      <button type="button" class="btn btn-danger btn-sm" onclick="bulkDeleteAgents()">Delete Selected</button>
+    </div>
+  ` : ``;
+
+  return `
+    <div class="section-head">
+      <div>
+        <div class="label">Master Portal Agent Registry · Total Pool: ` + appState.agents.length + ` Agents</div>
+        <h2 class="headline">` + (isPriv ? `Master Agent Directory` : `My Assigned Agents (` + scoped.length + `)`) + `</h2>
+      </div>
+      ` + adminBar + `
+    </div>
+
+    <div class="panel" style="display:flex; flex-wrap:wrap; gap:var(--space-md); align-items:end;">
+      <div class="field" style="flex:1 1 260px;">
+        <label for="ag-search">Search Consultancy Name or ID</label>
+        <input type="text" id="ag-search" class="input" value="` + agentSearchText + `" placeholder="Type agent name or AG-0001…" oninput="onAgentSearchInput(this.value)">
+      </div>
+      <div class="field">
+        <label for="ag-status-sel">Status Filter</label>
+        <select id="ag-status-sel" class="select" onchange="agentStatusFilter=this.value; renderActiveView();">
+          <option value="ALL"` + (agentStatusFilter===`ALL` ? ` selected` : ``) + `>All Statuses</option>
+          <option value="Active"` + (agentStatusFilter===`Active` ? ` selected` : ``) + `>Active</option>
+          <option value="Inactive"` + (agentStatusFilter===`Inactive` ? ` selected` : ``) + `>Inactive</option>
+          ` + (isPriv ? `<option value="Dormant"` + (agentStatusFilter===`Dormant` ? ` selected` : ``) + `>Dormant (N3.6)</option>` : ``) + `
+        </select>
+      </div>
+      <span class="badge badge-info">Showing ` + scoped.length + `</span>
+    </div>
+
+    <div class="panel">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              ` + (isPriv ? `<th><input type="checkbox" aria-label="Select visible agents" onchange="toggleSelectAllAgents(this.checked)"></th>` : ``) + `
+              <th>Agent ID</th><th>Consultancy Name</th><th>Category</th><th>Assigned RM / Pool</th><th>Status</th><th>Remarks</th><th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            ` + scoped.slice(0, 120).map(function(a) {
+              const chk = selectedAgentIds.indexOf(a.id) !== -1 ? ` checked` : ``;
+              const stCls = a.status===`Active` ? `badge-positive` : (a.status===`Dormant` ? `badge-warning` : `badge-neutral`);
+              const acts = isPriv
+                ? `<div style="display:flex;gap:4px;"><button type="button" class="btn btn-secondary btn-sm" onclick="openAgentModal('` + a.id + `')">Edit</button><button type="button" class="btn btn-ghost btn-sm" onclick="openSingleReassign('` + a.id + `')">Move</button></div>`
+                : `<button type="button" class="btn btn-ghost btn-sm" onclick="toggleAgentStatus('` + a.id + `')">Toggle Active</button>`;
+              return `<tr>
+                ` + (isPriv ? `<td><input type="checkbox" ` + chk + ` onchange="toggleAgentSelection('` + a.id + `', this.checked)"></td>` : ``) + `
+                <td style="font-family:var(--font-label);">` + a.id + `</td>
+                <td><strong>` + a.name + `</strong></td>
+                <td>` + a.category + `</td>
+                <td>` + getRmLabel(a.rmId) + `</td>
+                <td><span class="badge ` + stCls + `">` + a.status + `</span></td>
+                <td class="helper">` + a.remarks + `</td>
+                <td>` + acts + `</td>
+              </tr>`;
+            }).join(``) + `
+          </tbody>
+        </table>
+      </div>
+      ` + (scoped.length > 120 ? `<div class="helper" style="margin-top:var(--space-sm);">Showing top 120 of ` + scoped.length + ` matching agents. Use Search or RM Filter to narrow results.</div>` : ``) + `
+    </div>
+  `;
+}
+
+function onAgentSearchInput(val) {
+  agentSearchText = val;
+  renderActiveView();
+  const el = document.getElementById(`ag-search`);
+  if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+}
+
+function toggleAgentSelection(id, checked) {
+  if (checked && selectedAgentIds.indexOf(id) === -1) selectedAgentIds.push(id);
+  if (!checked) selectedAgentIds = selectedAgentIds.filter(function(x){ return x !== id; });
+}
+
+function toggleSelectAllAgents(checked) {
+  const filters = getFilterState();
+  const visible = appState.agents.filter(function(a){
+    if (filters.rmFilter !== `ALL` && a.rmId !== filters.rmFilter) return false;
+    if (agentStatusFilter !== `ALL` && a.status !== agentStatusFilter) return false;
+    if (agentSearchText && a.name.toLowerCase().indexOf(agentSearchText.toLowerCase())===-1) return false;
+    return true;
+  }).slice(0, 120);
+  selectedAgentIds = checked ? visible.map(function(a){ return a.id; }) : [];
+  renderActiveView();
+}
+
+function toggleAgentStatus(id) {
+  const a = appState.agents.find(function(x){ return x.id === id; });
+  if (!a) return;
+  const prev = a.status;
+  a.status = a.status === `Active` ? `Inactive` : `Active`;
+  logAudit(`AGENT_STATUS`, `Toggled ` + a.id + ` (` + a.name + `) ` + prev + ` → ` + a.status);
+  saveState();
+  renderActiveView();
+}
+
+function openAgentModal(id) {
+  activeAgentModalId = id;
+  const rmSel = document.getElementById(`ag-modal-rm`);
+  const rms = appState.users.filter(function(u){ return u.role === `RM`; });
+  rmSel.innerHTML = rms.map(function(r){ return `<option value="` + r.id + `">` + r.subTeam + ` · ` + r.name + `</option>`; }).join(``) + `<option value="DORMANT">N3.6 · Dormant Pool</option>`;
+  const ag = id ? appState.agents.find(function(x){ return x.id === id; }) : null;
+  document.getElementById(`agent-modal-title`).textContent = ag ? `Edit Agent ` + ag.id : `Add New B2B Agent`;
+  document.getElementById(`ag-modal-name`).value = ag ? ag.name : ``;
+  document.getElementById(`ag-modal-rm`).value = ag ? ag.rmId : (rms[0] ? rms[0].id : `DORMANT`);
+  document.getElementById(`ag-modal-cat`).value = ag ? ag.category : `Medium Size`;
+  document.getElementById(`ag-modal-status`).value = ag ? ag.status : `Active`;
+  document.getElementById(`ag-modal-remarks`).value = ag ? ag.remarks : `Active B2B Partner`;
+  document.getElementById(`ag-modal-err`).textContent = ``;
+  openModal(`agent-modal`);
+}
+
+function saveAgentModal() {
+  const name = (document.getElementById(`ag-modal-name`).value || ``).trim();
+  const rmId = document.getElementById(`ag-modal-rm`).value;
+  const cat = document.getElementById(`ag-modal-cat`).value;
+  const st = document.getElementById(`ag-modal-status`).value;
+  const rem = (document.getElementById(`ag-modal-remarks`).value || ``).trim();
+  if (name.length < 2) { document.getElementById(`ag-modal-err`).textContent = `Enter a valid consultancy name.`; return; }
+
+  if (activeAgentModalId) {
+    const ag = appState.agents.find(function(x){ return x.id === activeAgentModalId; });
+    if (ag) {
+      ag.name = name; ag.rmId = rmId; ag.category = cat; ag.status = st; ag.remarks = rem;
+      logAudit(`AGENT_EDITED`, `Updated agent ` + ag.id + ` (` + name + `)`);
+    }
+  } else {
+    const nextNum = appState.agents.length + 1;
+    const newId = `AG-` + String(nextNum).padStart(4, `0`);
+    appState.agents.unshift({ id: newId, name: name, rmId: rmId, teamId: `T_N3`, category: cat, status: st, remarks: rem || `Added Manually`, history: [] });
+    logAudit(`AGENT_ADDED`, `Added new agent ` + newId + ` (` + name + `) → ` + getRmLabel(rmId));
+  }
+  closeModal(`agent-modal`);
+  saveState();
+  renderNavigation();
+  renderActiveView();
+}
+
+function openSingleReassign(id) {
+  activeReassignAgentIds = [id];
+  openReassignDialog(false);
+}
+
+function openBulkReassignModal(mode) {
+  if (!selectedAgentIds.length) return;
+  activeReassignAgentIds = selectedAgentIds.slice();
+  openReassignDialog(mode === `DORMANT`);
+}
+
+function openReassignDialog(forceDormant) {
+  const rms = appState.users.filter(function(u){ return u.role === `RM`; });
+  const sel = document.getElementById(`reassign-target-rm`);
+  sel.innerHTML = rms.map(function(r){ return `<option value="` + r.id + `">` + r.subTeam + ` · ` + r.name + `</option>`; }).join(``) + `<option value="DORMANT">N3.6 · Dormant Pool</option>`;
+  sel.value = forceDormant ? `DORMANT` : (rms[0] ? rms[0].id : `DORMANT`);
+  document.getElementById(`reassign-effective-date`).value = `2027-01-16`;
+  document.getElementById(`reassign-reason`).value = forceDormant ? `Moved to N3.6 Dormant Reserve` : `Portfolio reassignment`;
+  document.getElementById(`reassign-agent-summary`).innerHTML = `<strong>Selected Agents:</strong> ` + activeReassignAgentIds.length + ` (` + activeReassignAgentIds.slice(0,3).join(`, `) + (activeReassignAgentIds.length > 3 ? `…` : ``) + `)`;
+  openModal(`reassign-modal`);
+}
+
+function confirmReassign() {
+  const newRm = document.getElementById(`reassign-target-rm`).value;
+  const effDate = document.getElementById(`reassign-effective-date`).value;
+  const reason = (document.getElementById(`reassign-reason`).value || ``).trim() || `Reassigned`;
+  activeReassignAgentIds.forEach(function(id) {
+    const ag = appState.agents.find(function(x){ return x.id === id; });
+    if (ag) {
+      ag.history.push({ from: ag.rmId, to: newRm, date: effDate });
+      ag.rmId = newRm;
+      ag.status = newRm === `DORMANT` ? `Dormant` : `Active`;
+      ag.remarks = reason + ` (` + effDate + `)`;
+    }
+  });
+  logAudit(`AGENT_REASSIGNED`, `Moved ` + activeReassignAgentIds.length + ` agent(s) to ` + getRmLabel(newRm) + ` effective ` + effDate + `. Reason: ` + reason);
+  selectedAgentIds = [];
+  closeModal(`reassign-modal`);
+  saveState();
+  renderNavigation();
+  renderActiveView();
+}
+
+function bulkDeleteAgents() {
+  if (!selectedAgentIds.length) return;
+  appState.agents = appState.agents.filter(function(a){ return selectedAgentIds.indexOf(a.id) === -1; });
+  logAudit(`AGENT_BULK_DELETE`, `Removed ` + selectedAgentIds.length + ` agents from directory.`);
+  selectedAgentIds = [];
+  saveState();
+  renderNavigation();
+  renderActiveView();
+}
+
+function openBulkUploadModal() {
+  validatedBulkImportRows = [];
+  document.getElementById(`bulk-csv-text`).value = ``;
+  document.getElementById(`bulk-upload-preview`).textContent = `Paste rows and click Validate & Preview before importing.`;
+  document.getElementById(`bulk-import-confirm-btn`).disabled = true;
+  openModal(`bulk-upload-modal`);
+}
+
+function downloadSampleAgentCsv() {
+  const sample = `Consultancy Name,RM_Email_or_SubTeam,Category,Status\nGlobal Horizon Edu,deepa.rajput@kanan.co,Big Size,Active\nNorthstar Visa Hub,N3.2,Medium Size,Active\nApex Overseas Desk,N3.3,Small Size,Active`;
+  if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+    window.notebookAppApi.triggerFileDownload({ content: sample, contentType: `text/csv`, encoding: `UTF-8`, filename: `Sample_Agent_Upload_Template.csv` });
+  }
+}
+
+function previewBulkAgentImport() {
+  const raw = (document.getElementById(`bulk-csv-text`).value || ``).trim();
+  const prev = document.getElementById(`bulk-upload-preview`);
+  const btn = document.getElementById(`bulk-import-confirm-btn`);
+  if (!raw) { prev.textContent = `No rows found.`; btn.disabled = true; return; }
+
+  const lines = raw.split(/\r?\n/).filter(function(l){ return l.trim().length > 0; });
+  validatedBulkImportRows = [];
+  const errors = [];
+  lines.forEach(function(line, idx) {
+    if (idx === 0 && line.toLowerCase().indexOf(`consultancy`) !== -1) return;
+    const cols = line.indexOf(`\t`) !== -1 ? line.split(`\t`) : line.split(`,`);
+    const name = (cols[0] || ``).trim();
+    const rmToken = (cols[1] || ``).trim().toLowerCase();
+    const cat = (cols[2] || `Medium Size`).trim();
+    const st = (cols[3] || `Active`).trim();
+    if (!name) { errors.push(`Row ` + (idx + 1) + `: Missing consultancy name`); return; }
+    const rmUser = appState.users.find(function(u){ return u.role===`RM` && (u.email.toLowerCase()===rmToken || u.subTeam.toLowerCase()===rmToken); });
+    const rmId = rmToken === `dormant` || rmToken === `n3.6` ? `DORMANT` : (rmUser ? rmUser.id : ``);
+    if (!rmId) { errors.push(`Row ` + (idx + 1) + ` (` + name + `): Unrecognised RM "` + cols[1] + `"`); return; }
+    validatedBulkImportRows.push({ name: name, rmId: rmId, category: cat, status: st });
+  });
+
+  prev.innerHTML = `<strong style="color:var(--positive);">Valid Rows Ready: ` + validatedBulkImportRows.length + `</strong>` +
+    (errors.length ? `<div style="color:var(--error); margin-top:4px;">Errors (` + errors.length + `):<br>` + errors.join(`<br>`) + `</div>` : ``);
+  btn.disabled = validatedBulkImportRows.length === 0;
+}
+
+function executeBulkAgentImport() {
+  if (!validatedBulkImportRows.length) return;
+  let seq = appState.agents.length + 1;
+  validatedBulkImportRows.forEach(function(r) {
+    appState.agents.unshift({
+      id: `AG-` + String(seq++).padStart(4, `0`),
+      name: r.name, rmId: r.rmId, teamId: `T_N3`, category: r.category, status: r.status, remarks: `Bulk Sheet Import`, history: []
+    });
+  });
+  logAudit(`AGENT_BULK_IMPORT`, `Imported ` + validatedBulkImportRows.length + ` agents via CSV/Excel sheet upload.`);
+  closeModal(`bulk-upload-modal`);
+  saveState();
+  renderNavigation();
+  renderActiveView();
+}
+
+// =========================================================================
+// 10. COUNTRY, RM PERFORMANCE & TARGET MASTER SETUP
+// =========================================================================
+function buildRmTableHtml(filters) {
+  const entries = queryFilteredEntries(filters);
+  const rms = getScopedRms();
+  return `
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>RM &amp; Team</th><th class="num">Agents</th><th class="num">Prof Act</th><th class="num">Prof Tgt</th><th class="num">Prof Ach</th><th class="num">Balance</th><th class="num">WT Act</th><th class="num">WT Tgt</th><th class="num">WT Ach</th><th class="num">WT Balance</th></tr></thead>
+        <tbody>
+          ` + rms.map(function(r) {
+            const re = entries.filter(function(e){ return e.rmId === r.id; });
+            const pA = re.reduce(function(s,e){ return s+e.profiles; }, 0);
+            const wA = re.reduce(function(s,e){ return s+e.wt; }, 0);
+            const tgt = computePacedTargets([r.id], filters.country, filters.days, filters.verticalFilter);
+            const pm = calcMetrics(pA, tgt.pTarget);
+            const wm = calcMetrics(wA, tgt.wtTarget);
+            const agC = appState.agents.filter(function(a){ return a.rmId === r.id; }).length;
+            return `<tr>
+              <td><strong>` + r.subTeam + ` · ` + r.name + `</strong></td>
+              <td class="num">` + agC + `</td>
+              <td class="num">` + pm.actual + `</td><td class="num">` + pm.target + `</td><td class="num">` + pm.ach.toFixed(1) + `%</td>
+              <td class="num"><span class="badge ` + pm.cls + `">` + pm.statusText + `</span></td>
+              <td class="num">` + wm.actual + `</td><td class="num">` + wm.target + `</td><td class="num">` + wm.ach.toFixed(1) + `%</td>
+              <td class="num"><span class="badge ` + wm.cls + `">` + wm.statusText + `</span></td>
+            </tr>`;
+          }).join(``) + `
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+function buildCountryTableHtml(filters) {
+  const entries = queryFilteredEntries(filters);
+  return `
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Destination</th><th class="num">Prof Act</th><th class="num">Prof Tgt</th><th class="num">Prof Ach</th><th class="num">Balance</th><th class="num">WT Act</th><th class="num">WT Tgt</th><th class="num">WT Ach</th><th class="num">WT Balance</th></tr></thead>
+        <tbody>
+          ` + COUNTRIES.map(function(c) {
+            const ce = entries.filter(function(e){ return e.country === c; });
+            const pA = ce.reduce(function(s,e){ return s+e.profiles; }, 0);
+            const wA = ce.reduce(function(s,e){ return s+e.wt; }, 0);
+            const tgt = computePacedTargets(filters.scopedRmIds, c, filters.days, filters.verticalFilter);
+            const pm = calcMetrics(pA, tgt.pTarget);
+            const wm = calcMetrics(wA, tgt.wtTarget);
+            return `<tr>
+              <td><strong>` + c + `</strong>` + (c===`Europe` ? `<div class="helper">Ireland, France, Malta, Switzerland &amp; Other</div>` : ``) + `</td>
+              <td class="num">` + pm.actual + `</td><td class="num">` + pm.target + `</td><td class="num">` + pm.ach.toFixed(1) + `%</td>
+              <td class="num"><span class="badge ` + pm.cls + `">` + pm.statusText + `</span></td>
+              <td class="num">` + wm.actual + `</td><td class="num">` + wm.target + `</td><td class="num">` + wm.ach.toFixed(1) + `%</td>
+              <td class="num"><span class="badge ` + wm.cls + `">` + wm.statusText + `</span></td>
+            </tr>`;
+          }).join(``) + `
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+function renderCountryPerformanceView() {
+  const filters = getFilterState();
+  return `
+    <div class="section-head"><div><div class="label">Consolidated Destinations · ` + filters.days + ` Calendar Days</div><h2 class="headline">Country-Wise Performance</h2></div></div>
+    <div class="panel"><div class="chart-box"><canvas id="chart-country-detail"></canvas></div></div>
+    <div class="panel">` + buildCountryTableHtml(filters) + `</div>
+  `;
+}
+
+function initCountryChart() {
+  const el = document.getElementById(`chart-country-detail`);
+  if (!el || !window.Chart) return;
+  const f = getFilterState(), ent = queryFilteredEntries(f);
+  const textCol = getComputedStyle(document.documentElement).getPropertyValue(`--on-surface-variant`).trim();
+  const gridCol = getComputedStyle(document.documentElement).getPropertyValue(`--outline-variant`).trim();
+  const c2 = getComputedStyle(document.documentElement).getPropertyValue(`--data-2`).trim();
+  const c3 = getComputedStyle(document.documentElement).getPropertyValue(`--data-3`).trim();
+  chartInstances.cd = new Chart(el.getContext(`2d`), {
+    type: `bar`,
+    data: {
+      labels: COUNTRIES,
+      datasets: [
+        { label: `WT Actual`, data: COUNTRIES.map(function(c){ return ent.filter(function(e){ return e.country===c; }).reduce(function(s,e){ return s+e.wt; },0); }), backgroundColor: c2 },
+        { label: `WT Paced Target`, data: COUNTRIES.map(function(c){ return computePacedTargets(f.scopedRmIds, c, f.days, f.verticalFilter).wtTarget; }), backgroundColor: c3 }
+      ]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: textCol } } }, scales: { x: { ticks: { color: textCol }, grid: { display: false } }, y: { beginAtZero: true, ticks: { color: textCol }, grid: { color: gridCol } } } }
+  });
+}
+
+function renderRmPerformanceView() {
+  const filters = getFilterState();
+  return `
+    <div class="section-head"><div><div class="label">Comparative RM Matrix · Excludes N3.6 Dormant Pool</div><h2 class="headline">RM Performance Comparison</h2></div></div>
+    <div class="panel"><div class="chart-box"><canvas id="chart-rm-detail"></canvas></div></div>
+    <div class="panel">` + buildRmTableHtml(filters) + `</div>
+  `;
+}
+
+function initRmChart() {
+  const el = document.getElementById(`chart-rm-detail`);
+  if (!el || !window.Chart) return;
+  const f = getFilterState(), ent = queryFilteredEntries(f), rms = getScopedRms();
+  const textCol = getComputedStyle(document.documentElement).getPropertyValue(`--on-surface-variant`).trim();
+  const gridCol = getComputedStyle(document.documentElement).getPropertyValue(`--outline-variant`).trim();
+  const c1 = getComputedStyle(document.documentElement).getPropertyValue(`--data-1`).trim();
+  const cCtx = getComputedStyle(document.documentElement).getPropertyValue(`--data-context`).trim();
+  chartInstances.rm = new Chart(el.getContext(`2d`), {
+    type: `bar`,
+    data: {
+      labels: rms.map(function(r){ return r.subTeam + ` · ` + r.name; }),
+      datasets: [
+        { label: `Profiles Actual`, data: rms.map(function(r){ return ent.filter(function(e){ return e.rmId===r.id; }).reduce(function(s,e){ return s+e.profiles; },0); }), backgroundColor: c1 },
+        { label: `Profiles Paced Target`, data: rms.map(function(r){ return computePacedTargets([r.id], f.country, f.days, f.verticalFilter).pTarget; }), backgroundColor: cCtx }
+      ]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: textCol } } }, scales: { x: { ticks: { color: textCol }, grid: { display: false } }, y: { beginAtZero: true, ticks: { color: textCol }, grid: { color: gridCol } } } }
+  });
+}
+
+function renderTargetsView() {
+  const rms = appState.users.filter(function(u){ return u.role === `RM`; });
+  const totP = appState.targets.reduce(function(s,t){ return s+t.profiles; },0);
+  const totWT = appState.targets.reduce(function(s,t){ return s+t.wt; },0);
+  const edTgt = editingTargetId ? appState.targets.find(function(t){ return t.id === editingTargetId; }) : null;
+
+  return `
+    <div class="section-head">
+      <div>
+        <div class="label">2027 Annual Baseline: 1,650 Profiles &amp; 625 WT · Calendar Pacing Active</div>
+        <h2 class="headline">Target Master Control (` + totP + ` Profiles / ` + totWT + ` WT)</h2>
+      </div>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="resetBaselineTargets()">Restore 2027 Baseline</button>
+    </div>
+
+    <div class="panel">
+      <h3 class="subhead" style="margin-bottom:var(--space-sm);">` + (edTgt ? `Edit Target ` + edTgt.id : `Add Target Entry`) + `</h3>
+      <div class="grid-3" style="gap:var(--space-sm); align-items:end;">
+        <div class="field"><label for="tgt-rm">Relationship Manager</label><select id="tgt-rm" class="select">` + rms.map(function(r){ return `<option value="` + r.id + `"` + (edTgt && edTgt.rmId===r.id ? ` selected` : ``) + `>` + r.subTeam + ` · ` + r.name + `</option>`; }).join(``) + `</select></div>
+        <div class="field"><label for="tgt-country">Country</label><select id="tgt-country" class="select">` + COUNTRIES.map(function(c){ return `<option value="` + c + `"` + (edTgt && edTgt.country===c ? ` selected` : ``) + `>` + c + `</option>`; }).join(``) + `</select></div>
+        <div class="field"><label for="tgt-vert">Service Vertical</label><select id="tgt-vert" class="select">` + appState.verticals.map(function(v){ return `<option value="` + v.id + `"` + (edTgt && edTgt.verticalId===v.id ? ` selected` : ``) + `>` + v.name + `</option>`; }).join(``) + `</select></div>
+        <div class="field"><label for="tgt-p">Annual Profiles Target</label><input type="number" id="tgt-p" class="input" min="0" value="` + (edTgt ? edTgt.profiles : 50) + `"></div>
+        <div class="field"><label for="tgt-wt">Annual WT Target</label><input type="number" id="tgt-wt" class="input" min="0" value="` + (edTgt ? edTgt.wt : 20) + `"></div>
+        <div style="display:flex; gap:var(--space-xs);">
+          <button type="button" class="btn btn-primary" onclick="saveTargetForm()">` + (edTgt ? `Update Target` : `Add Target`) + `</button>
+          ` + (edTgt ? `<button type="button" class="btn btn-secondary" onclick="editingTargetId=null; renderActiveView();">Cancel</button>` : ``) + `
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Target ID</th><th>RM</th><th>Country</th><th>Vertical</th><th class="num">Annual Profiles</th><th class="num">Annual WT</th><th>Actions</th></tr></thead>
+          <tbody>
+            ` + appState.targets.map(function(t){
+              return `<tr>
+                <td style="font-family:var(--font-label);">` + t.id + `</td>
+                <td><strong>` + getRmLabel(t.rmId) + `</strong></td>
+                <td>` + t.country + `</td>
+                <td>` + getVerticalName(t.verticalId) + `</td>
+                <td class="num">` + t.profiles + `</td>
+                <td class="num">` + t.wt + `</td>
+                <td><div style="display:flex;gap:4px;"><button type="button" class="btn btn-secondary btn-sm" onclick="editingTargetId='` + t.id + `'; renderActiveView();">Edit</button><button type="button" class="btn btn-danger btn-sm" onclick="deleteTarget('` + t.id + `')">Delete</button></div></td>
+              </tr>`;
+            }).join(``) + `
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function saveTargetForm() {
+  const rmId = document.getElementById(`tgt-rm`).value;
+  const country = document.getElementById(`tgt-country`).value;
+  const vert = document.getElementById(`tgt-vert`).value;
+  const p = Math.max(0, parseInt(document.getElementById(`tgt-p`).value || `0`, 10));
+  const wt = Math.max(0, parseInt(document.getElementById(`tgt-wt`).value || `0`, 10));
+
+  if (editingTargetId) {
+    const t = appState.targets.find(function(x){ return x.id === editingTargetId; });
+    if (t) { t.rmId = rmId; t.country = country; t.verticalId = vert; t.profiles = p; t.wt = wt; }
+    logAudit(`TARGET_EDITED`, `Updated target ` + editingTargetId + ` (` + getRmLabel(rmId) + ` · ` + country + ` · ` + p + `P / ` + wt + `WT)`);
+    editingTargetId = null;
+  } else {
+    const id = `TGT-` + String(appState.targets.length + 1).padStart(2, `0`);
+    appState.targets.unshift({ id: id, rmId: rmId, country: country, verticalId: vert, profiles: p, wt: wt });
+    logAudit(`TARGET_ADDED`, `Created target ` + id + ` (` + getRmLabel(rmId) + ` · ` + country + ` · ` + p + `P / ` + wt + `WT)`);
+  }
+  saveState();
+  renderNavigation();
+  renderActiveView();
+}
+
+function deleteTarget(id) {
+  appState.targets = appState.targets.filter(function(t){ return t.id !== id; });
+  logAudit(`TARGET_DELETED`, `Deleted target ` + id);
+  saveState();
+  renderNavigation();
+  renderActiveView();
+}
+
+function resetBaselineTargets() {
+  appState.targets = JSON.parse(JSON.stringify(DEFAULT_TARGETS_2027));
+  logAudit(`TARGETS_RESET`, `Restored 2027 Baseline Annual Targets (1,650 Profiles / 625 WT).`);
+  saveState();
+  renderNavigation();
+  renderActiveView();
+}
+
+// =========================================================================
+// 11. SERVICE VERTICALS & 4-TIER GOVERNANCE (ZONES, TEAMS, USERS)
+// =========================================================================
+function renderVerticalsView() {
+  const ed = editingVerticalId ? appState.verticals.find(function(v){ return v.id === editingVerticalId; }) : null;
+  return `
+    <div class="section-head">
+      <div><div class="label">VAS · Coaching · Onshore · Custom Heads</div><h2 class="headline">Service Verticals Activation &amp; Creation</h2></div>
+    </div>
+
+    <div class="panel">
+      <h3 class="subhead" style="margin-bottom:var(--space-sm);">` + (ed ? `Edit Custom Vertical` : `+ Add Custom Service Vertical`) + `</h3>
+      <div class="grid-3" style="gap:var(--space-sm); align-items:end;">
+        <div class="field">
+          <label for="vert-head">Category Head</label>
+          <select id="vert-head" class="select">
+            ` + CATEGORY_HEADS.map(function(h){ return `<option value="` + h + `"` + (ed && ed.head===h ? ` selected` : ``) + `>` + h + `</option>`; }).join(``) + `
+          </select>
+        </div>
+        <div class="field">
+          <label for="vert-name">Custom Service Name</label>
+          <input type="text" id="vert-name" class="input" value="` + (ed ? ed.name : ``) + `" placeholder="e.g. GIC &amp; Forex Desk">
+        </div>
+        <div class="field">
+          <label for="vert-target-type">Target Tracking Metric</label>
+          <select id="vert-target-type" class="select">
+            <option value="Number Target"` + (ed && ed.targetType===`Number Target` ? ` selected` : ``) + `>Number Target</option>
+            <option value="Revenue Target"` + (ed && ed.targetType===`Revenue Target` ? ` selected` : ``) + `>Revenue Target</option>
+            <option value="Both"` + (ed && ed.targetType===`Both` ? ` selected` : ``) + `>Both (Number + Revenue)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="vert-scope">Activation Scope</label>
+          <select id="vert-scope" class="select">
+            <option value="GLOBAL"` + (ed && ed.scope===`GLOBAL` ? ` selected` : ``) + `>Global (All Teams &amp; RMs)</option>
+            <option value="SELECTIVE"` + (ed && ed.scope===`SELECTIVE` ? ` selected` : ``) + `>Selective Teams Only</option>
+          </select>
+        </div>
+        <div style="display:flex; gap:var(--space-xs);">
+          <button type="button" class="btn btn-primary" onclick="saveVerticalForm()">` + (ed ? `Save Changes` : `Save &amp; Activate`) + `</button>
+          ` + (ed ? `<button type="button" class="btn btn-secondary" onclick="editingVerticalId=null; renderActiveView();">Cancel</button>` : ``) + `
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Service Vertical</th><th>Category Head</th><th>Target Mode</th><th>Activation Scope</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody>
+            ` + appState.verticals.map(function(v){
+              return `<tr>
+                <td><strong>` + v.name + `</strong></td>
+                <td>` + v.head + `</td>
+                <td><span class="badge badge-neutral">` + v.targetType + `</span></td>
+                <td>` + v.scope + `</td>
+                <td><span class="badge ` + (v.active ? `badge-positive` : `badge-warning`) + `">` + (v.active ? `Active` : `Disabled`) + `</span></td>
+                <td><div style="display:flex;gap:4px;">
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="toggleVerticalActive('` + v.id + `')">` + (v.active ? `Disable` : `Enable`) + `</button>
+                  <button type="button" class="btn btn-ghost btn-sm" onclick="editingVerticalId='` + v.id + `'; renderActiveView();">Edit</button>
+                  ` + (!v.isCore ? `<button type="button" class="btn btn-danger btn-sm" onclick="deleteVertical('` + v.id + `')">Delete</button>` : ``) + `
+                </div></td>
+              </tr>`;
+            }).join(``) + `
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function saveVerticalForm() {
+  const head = document.getElementById(`vert-head`).value;
+  const name = (document.getElementById(`vert-name`).value || ``).trim();
+  const targetType = document.getElementById(`vert-target-type`).value;
+  const scope = document.getElementById(`vert-scope`).value;
+  if (name.length < 2) return;
+  if (editingVerticalId) {
+    const v = appState.verticals.find(function(x){ return x.id === editingVerticalId; });
+    if (v) { v.head = head; v.name = name; v.targetType = targetType; v.scope = scope; }
+    logAudit(`VERTICAL_EDITED`, `Updated service vertical "` + name + `"`);
+    editingVerticalId = null;
+  } else {
+    const id = `VERT_` + Date.now();
+    appState.verticals.push({ id: id, head: head, name: name, active: true, scope: scope, teamIds: [], targetType: targetType, isCore: false });
+    logAudit(`VERTICAL_ADDED`, `Created custom vertical "` + name + `" under ` + head + ` (` + targetType + `)`);
+  }
+  saveState();
+  syncHeaderControls();
+  renderNavigation();
+  renderActiveView();
+}
+
+function toggleVerticalActive(id) {
+  const v = appState.verticals.find(function(x){ return x.id === id; });
+  if (!v) return;
+  v.active = !v.active;
+  logAudit(`VERTICAL_TOGGLED`, (v.active ? `Enabled ` : `Disabled `) + `vertical "` + v.name + `"`);
+  saveState();
+  syncHeaderControls();
+  renderActiveView();
+}
+
+function deleteVertical(id) {
+  appState.verticals = appState.verticals.filter(function(v){ return v.id !== id; });
+  logAudit(`VERTICAL_DELETED`, `Removed custom service vertical ` + id);
+  saveState();
+  syncHeaderControls();
+  renderNavigation();
+  renderActiveView();
+}
+
+function renderGovernanceView() {
+  const ez = editingZoneId ? appState.zones.find(function(z){ return z.id === editingZoneId; }) : null;
+  const et = editingTeamId ? appState.teams.find(function(t){ return t.id === editingTeamId; }) : null;
+  const eu = editingUserId ? appState.users.find(function(u){ return u.id === editingUserId; }) : null;
+
+  return `
+    <div class="section-head">
+      <div><div class="label">4-Tier Hierarchy CRUD: Top Admin → Zones → Teams → RMs</div><h2 class="headline">Zones, Teams &amp; User Governance</h2></div>
+    </div>
+
+    <div class="grid-2">
+      <!-- ZONES CRUD -->
+      <div class="panel">
+        <h3 class="subhead" style="margin-bottom:var(--space-sm);">1. Geographic Zones (` + appState.zones.length + `)</h3>
+        <div style="display:flex; gap:var(--space-xs); align-items:end; margin-bottom:var(--space-sm);">
+          <div class="field" style="flex:1;"><label for="gov-zone-name">Zone Name</label><input type="text" id="gov-zone-name" class="input" value="` + (ez ? ez.name : ``) + `" placeholder="e.g. Central Zone"></div>
+          <div class="field" style="width:95px;"><label for="gov-zone-code">Code</label><input type="text" id="gov-zone-code" class="input" value="` + (ez ? ez.code : ``) + `" placeholder="CENT"></div>
+          <button type="button" class="btn btn-primary" onclick="saveZoneCrud()">` + (ez ? `Update` : `Add`) + `</button>
+        </div>
+        <div class="table-wrap"><table><thead><tr><th>Zone</th><th>Code</th><th>Actions</th></tr></thead><tbody>
+          ` + appState.zones.map(function(z){ return `<tr><td><strong>` + z.name + `</strong></td><td>` + z.code + `</td><td><button type="button" class="btn btn-secondary btn-sm" onclick="editingZoneId='` + z.id + `';renderActiveView();">Edit</button> <button type="button" class="btn btn-danger btn-sm" onclick="deleteZone('` + z.id + `')">Del</button></td></tr>`; }).join(``) + `
+        </tbody></table></div>
+      </div>
+
+      <!-- TEAMS CRUD -->
+      <div class="panel">
+        <h3 class="subhead" style="margin-bottom:var(--space-sm);">2. Operational Teams (` + appState.teams.length + `)</h3>
+        <div class="grid-3" style="gap:var(--space-xs); align-items:end; margin-bottom:var(--space-sm);">
+          <div class="field"><label for="gov-team-zone">Zone</label><select id="gov-team-zone" class="select">` + appState.zones.map(function(z){ return `<option value="` + z.id + `"` + (et && et.zoneId===z.id ? ` selected` : ``) + `>` + z.name + `</option>`; }).join(``) + `</select></div>
+          <div class="field"><label for="gov-team-code">Code</label><input type="text" id="gov-team-code" class="input" value="` + (et ? et.code : ``) + `" placeholder="N1"></div>
+          <div class="field"><label for="gov-team-name">Team Name</label><input type="text" id="gov-team-name" class="input" value="` + (et ? et.name : ``) + `" placeholder="North Desk N1"></div>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" style="margin-bottom:var(--space-sm);" onclick="saveTeamCrud()">` + (et ? `Update Team` : `+ Create Team`) + `</button>
+        <div class="table-wrap"><table><thead><tr><th>Code</th><th>Team</th><th>Zone</th><th>Actions</th></tr></thead><tbody>
+          ` + appState.teams.map(function(t){
+            const z = appState.zones.find(function(x){ return x.id === t.zoneId; });
+            return `<tr><td><strong>` + t.code + `</strong></td><td>` + t.name + `</td><td>` + (z ? z.name : t.zoneId) + `</td><td><button type="button" class="btn btn-secondary btn-sm" onclick="editingTeamId='` + t.id + `';renderActiveView();">Edit</button> <button type="button" class="btn btn-danger btn-sm" onclick="deleteTeam('` + t.id + `')">Del</button></td></tr>`;
+          }).join(``) + `
+        </tbody></table></div>
+      </div>
+    </div>
+
+    <!-- USERS CRUD -->
+    <div class="panel">
+      <h3 class="subhead" style="margin-bottom:var(--space-sm);">3. User Accounts &amp; Auto-Credential Provisioning (` + appState.users.length + `)</h3>
+      <div class="grid-3" style="gap:var(--space-sm); align-items:end; margin-bottom:var(--space-sm);">
+        <div class="field"><label for="gov-u-name">Full Name</label><input type="text" id="gov-u-name" class="input" value="` + (eu ? eu.name : ``) + `" placeholder="e.g. Riya Sharma" oninput="autoFillUserEmail(this.value)"></div>
+        <div class="field"><label for="gov-u-email">Auto-Generated Email / Username</label><input type="email" id="gov-u-email" class="input" value="` + (eu ? eu.email : ``) + `" placeholder="riya.sharma@kanan.co"></div>
+        <div class="field"><label for="gov-u-role">Role Level</label><select id="gov-u-role" class="select">
+          <option value="RM"` + (eu && eu.role===`RM` ? ` selected` : ``) + `>Relationship Manager (Isolated)</option>
+          <option value="TEAM_LEAD"` + (eu && eu.role===`TEAM_LEAD` ? ` selected` : ``) + `>Team Lead (Oversight)</option>
+          <option value="TOP_ADMIN"` + (eu && eu.role===`TOP_ADMIN` ? ` selected` : ``) + `>Top Management Admin</option>
+        </select></div>
+        <div class="field"><label for="gov-u-team">Assigned Team</label><select id="gov-u-team" class="select">` + appState.teams.map(function(t){ return `<option value="` + t.id + `"` + (eu && eu.teamId===t.id ? ` selected` : ``) + `>` + t.code + ` — ` + t.name + `</option>`; }).join(``) + `</select></div>
+        <div class="field"><label for="gov-u-sub">Portfolio Code (e.g. N3.5)</label><input type="text" id="gov-u-sub" class="input" value="` + (eu ? eu.subTeam : `N3.5`) + `"></div>
+        <div style="display:flex; gap:var(--space-xs);">
+          <button type="button" class="btn btn-primary" onclick="saveUserCrud()">` + (eu ? `Update User` : `Create User (Pw: 123456)`) + `</button>
+          ` + (eu ? `<button type="button" class="btn btn-secondary" onclick="editingUserId=null;renderActiveView();">Cancel</button>` : ``) + `
+        </div>
+      </div>
+      <div class="table-wrap"><table><thead><tr><th>Name</th><th>Email / Username</th><th>Role</th><th>Team / Code</th><th>Password Gate</th><th>Actions</th></tr></thead><tbody>
+        ` + appState.users.map(function(u){
+          return `<tr>
+            <td><strong>` + u.name + `</strong></td>
+            <td style="font-family:var(--font-label);">` + u.email + `</td>
+            <td><span class="badge badge-info">` + u.role + `</span></td>
+            <td>` + u.subTeam + `</td>
+            <td>` + (u.mustChangePw ? `<span class="badge badge-warning">Default (123456)</span>` : `<span class="badge badge-positive">Secured</span>`) + `</td>
+            <td><button type="button" class="btn btn-secondary btn-sm" onclick="editingUserId='` + u.id + `';renderActiveView();">Edit</button> ` + (u.role!==`TOP_ADMIN` ? `<button type="button" class="btn btn-danger btn-sm" onclick="deleteUser('` + u.id + `')">Del</button>` : ``) + `</td>
+          </tr>`;
+        }).join(``) + `
+      </tbody></table></div>
+    </div>
+  `;
+}
+
+function autoFillUserEmail(name) {
+  if (editingUserId) return;
+  const eEl = document.getElementById(`gov-u-email`);
+  if (!eEl) return;
+  const slug = name.trim().toLowerCase().replace(/[^a-z0-9]+/g, `.`).replace(/^\.+|\.+$/g, ``);
+  if (slug) eEl.value = slug + `@kanan.co`;
+}
+
+function saveZoneCrud() {
+  const name = (document.getElementById(`gov-zone-name`).value || ``).trim();
+  const code = (document.getElementById(`gov-zone-code`).value || ``).trim().toUpperCase();
+  if (!name || !code) return;
+  if (editingZoneId) {
+    const z = appState.zones.find(function(x){ return x.id === editingZoneId; });
+    if (z) { z.name = name; z.code = code; }
+    logAudit(`ZONE_UPDATED`, `Updated geographic zone ` + name);
+    editingZoneId = null;
+  } else {
+    appState.zones.push({ id: `Z_` + code + `_` + Date.now(), name: name, code: code });
+    logAudit(`ZONE_CREATED`, `Created geographic zone ` + name + ` (` + code + `)`);
+  }
+  saveState(); syncHeaderControls(); renderActiveView();
+}
+function deleteZone(id) { appState.zones = appState.zones.filter(function(z){ return z.id!==id; }); logAudit(`ZONE_DELETED`, `Deleted zone ` + id); saveState(); syncHeaderControls(); renderActiveView(); }
+
+function saveTeamCrud() {
+  const zoneId = document.getElementById(`gov-team-zone`).value;
+  const code = (document.getElementById(`gov-team-code`).value || ``).trim().toUpperCase();
+  const name = (document.getElementById(`gov-team-name`).value || ``).trim();
+  if (!code || !name) return;
+  if (editingTeamId) {
+    const t = appState.teams.find(function(x){ return x.id === editingTeamId; });
+    if (t) { t.zoneId = zoneId; t.code = code; t.name = name; }
+    logAudit(`TEAM_UPDATED`, `Updated team ` + code + ` — ` + name);
+    editingTeamId = null;
+  } else {
+    appState.teams.push({ id: `T_` + code + `_` + Date.now(), code: code, name: name, zoneId: zoneId, leadEmail: `` });
+    logAudit(`TEAM_CREATED`, `Created team ` + code + ` — ` + name);
+  }
+  saveState(); syncHeaderControls(); renderActiveView();
+}
+function deleteTeam(id) { appState.teams = appState.teams.filter(function(t){ return t.id!==id; }); logAudit(`TEAM_DELETED`, `Deleted team ` + id); saveState(); syncHeaderControls(); renderActiveView(); }
+
+function saveUserCrud() {
+  const name = (document.getElementById(`gov-u-name`).value || ``).trim();
+  const email = (document.getElementById(`gov-u-email`).value || ``).trim().toLowerCase();
+  const role = document.getElementById(`gov-u-role`).value;
+  const teamId = document.getElementById(`gov-u-team`).value;
+  const sub = (document.getElementById(`gov-u-sub`).value || ``).trim();
+  if (!name || !email) return;
+  if (editingUserId) {
+    const u = appState.users.find(function(x){ return x.id === editingUserId; });
+    if (u) { u.name = name; u.email = email; u.role = role; u.teamId = teamId; u.subTeam = sub; }
+    logAudit(`USER_UPDATED`, `Updated user ` + email + ` (` + role + `)`);
+    editingUserId = null;
+  } else {
+    appState.users.push({ id: `U_` + Date.now(), name: name, email: email, role: role, teamId: teamId, subTeam: sub || `NEW`, password: `123456`, mustChangePw: true });
+    logAudit(`USER_PROVISIONED`, `Created ` + email + ` (` + role + `) with mandatory default password 123456.`);
+  }
+  saveState(); syncHeaderControls(); renderActiveView();
+}
+function deleteUser(id) { appState.users = appState.users.filter(function(u){ return u.id!==id; }); logAudit(`USER_DELETED`, `Removed user ` + id); saveState(); syncHeaderControls(); renderActiveView(); }
+
+// =========================================================================
+// 12. DORMANT POOL, SYSTEM AUDIT LOG, USER MANUAL & CSV EXPORT
+// =========================================================================
+function renderDormantPoolView() {
+  const dormant = appState.agents.filter(function(a){ return a.rmId === `DORMANT`; });
+  return `
+    <div class="section-head"><div><div class="label">N3.6 Unassigned Reserve · Excluded from Active RM Target Pacing</div><h2 class="headline">Dormant Agent Pool (` + dormant.length + `)</h2></div></div>
+    <div class="panel">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Agent ID</th><th>Consultancy Name</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody>
+            ` + dormant.map(function(a){
+              return `<tr><td style="font-family:var(--font-label);">` + a.id + `</td><td><strong>` + a.name + `</strong></td><td><span class="badge badge-warning">Dormant</span></td><td><button type="button" class="btn btn-primary btn-sm" onclick="openSingleReassign('` + a.id + `')">Assign to Active RM</button></td></tr>`;
+            }).join(``) + `
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function renderAuditLogsView() {
+  return `
+    <div class="section-head"><div><div class="label">Immutable Governance History · Password Resets, Overrides &amp; Reassignments</div><h2 class="headline">System Audit Log (` + appState.auditLogs.length + `)</h2></div></div>
+    <div class="panel">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Log ID</th><th>Timestamp (UTC)</th><th>Actor</th><th>Event Type</th><th>Audit Detail</th></tr></thead>
+          <tbody>
+            ` + appState.auditLogs.map(function(l){
+              return `<tr><td style="font-family:var(--font-label);">` + l.id + `</td><td style="font-family:var(--font-label);">` + l.ts + `</td><td><strong>` + l.actor + `</strong></td><td><span class="badge badge-info">` + l.action + `</span></td><td>` + l.detail + `</td></tr>`;
+            }).join(``) + `
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function renderUserManualView() {
+  return `
+    <div class="section-head"><div><div class="label">Role-Based Operations Playbook</div><h2 class="headline">User Manual &amp; Architecture Guide</h2></div></div>
+    <div class="grid-3">
+      <div class="panel"><h3 class="subhead">1. Top Management &amp; Team Lead</h3><p class="helper">Global visibility across North, West, South &amp; East Zones. Manage custom Teams, Service Verticals, 2027 Annual Targets, Bulk CSV Agent Imports, and Lock Overrides (with compulsory Audit Reason).</p></div>
+      <div class="panel"><h3 class="subhead">2. Relationship Managers (RMs)</h3><p class="helper">Strict row-level isolation: Role Switcher is hidden and only assigned agents appear. Log daily entries in Single or Batch mode and execute Final Submit &amp; Lock.</p></div>
+      <div class="panel"><h3 class="subhead">3. Security &amp; Pacing Formula</h3><p class="helper">Initial login with default <code>123456</code> triggers a mandatory password gate. Calendar pacing formula: <code>Paced Target = Annual Target × (Selected Days / 365)</code>. Benchmark WT ratio: <code>37.9%</code>.</p></div>
+    </div>
+  `;
+}
+
+function logAudit(action, detail) {
+  const real = getRealUser();
+  appState.auditLogs.unshift({
+    id: `LOG-` + String(appState.auditLogs.length + 1).padStart(3, `0`),
+    ts: new Date().toISOString(),
+    actor: real ? real.name + ` (` + real.role + `)` : `System`,
+    action: action,
+    detail: detail
+  });
+}
+
+function openModal(id) { const el = document.getElementById(id); if (el) el.classList.add(`is-open`); }
+function closeModal(id) { const el = document.getElementById(id); if (el) el.classList.remove(`is-open`); }
+
+function exportCurrentReport() {
+  const f = getFilterState(), ent = queryFilteredEntries(f);
+  const header = [`Entry ID`,`Date`,`RM`,`Agent ID`,`Agent Name`,`Vertical`,`Country`,`Profiles`,`WT`,`Revenue`,`Status`,`Remarks`];
+  const rows = ent.map(function(e) {
+    const ag = appState.agents.find(function(a){ return a.id === e.agentId; });
+    return [e.id, e.date, getRmLabel(e.rmId), e.agentId, `"` + (ag ? ag.name.replace(/"/g, `""`) : ``) + `"`, getVerticalName(e.verticalId), e.country, e.profiles, e.wt, e.revenue || 0, e.status, `"` + (e.remarks || ``).replace(/"/g, `""`) + `"`].join(`,`);
+  });
+  const csv = [header.join(`,`)].concat(rows).join(`\n`);
+  const eff = getEffectiveUser();
+  const fname = `N3_` + (eff ? eff.subTeam : `Report`) + `_` + f.from + `_to_` + f.to + `.csv`;
+  if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+    window.notebookAppApi.triggerFileDownload({ content: csv, contentType: `text/csv`, encoding: `UTF-8`, filename: fname });
+  }
+}
+
+document.addEventListener(`DOMContentLoaded`, initApp);
+</script>
+</body>
+</html>
